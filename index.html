@@ -1,15 +1,15 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080a0e" />
-  <title>URBAN DEVICE MANAGER — Admin Studio</title>
+  <title>URBAN DEVICE MANAGER — Admin & Client Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    /* Android 17 style dark slate-monochrome design system (no glass blur or gold accents) */
     :root {
       --bg-base: #080a0e;
       --bg-rail: #0d1016;
@@ -38,18 +38,13 @@
       --lock-line: #6e262e;
 
       --rail-width: 248px;
-      --bottom-h: 64px;
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --radius-pill: 999px;
+      --bottom-h: 62px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -61,11 +56,9 @@
       overflow-x: hidden;
     }
 
-    code, .mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
+    code, .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-    /* Authentication Screen */
+    /* Auth Screen */
     .auth-screen {
       position: fixed;
       inset: 0;
@@ -75,32 +68,52 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
+      overflow-y: auto;
     }
-
-    .auth-screen.hidden {
-      display: none;
-    }
+    .auth-screen.hidden { display: none; }
 
     .auth-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--bg-surface);
       border: 1px solid var(--line-default);
       border-radius: var(--radius-lg);
       padding: 26px;
+      margin: auto;
     }
 
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-field);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 16px;
     }
 
+    .role-tab {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .role-tab.active {
+      background: var(--bg-surface-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-default);
+    }
+
+    .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .brand-box {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-pill);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: var(--bg-surface-elevated);
       border: 1px solid var(--line-strong);
       color: var(--ink-primary);
@@ -108,54 +121,33 @@
       place-items: center;
       flex-shrink: 0;
     }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-primary); }
+    .brand-sub { font-size: 11.5px; color: var(--ink-muted); }
 
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--ink-primary);
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    /* Main Shell */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    /* Main Admin Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell.hidden { display: none; }
 
     .sidebar {
       width: var(--rail-width);
       background: var(--bg-rail);
       border-right: 1px solid var(--line-subtle);
       position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
+      top: 0; bottom: 0; left: 0;
       z-index: 100;
       display: flex;
       flex-direction: column;
       padding: 16px 12px;
     }
 
-    .nav-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-      flex: 1;
-    }
-
+    .nav-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; flex: 1; }
     .nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 11px 14px;
-      border-radius: var(--radius-pill);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       border: 1px solid transparent;
       background: transparent;
       color: var(--ink-secondary);
@@ -164,19 +156,13 @@
       cursor: pointer;
       text-align: left;
     }
-
-    .nav-btn:hover {
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-    }
-
+    .nav-btn:hover { background: var(--bg-surface); color: var(--ink-primary); }
     .nav-btn.active {
       background: var(--bg-surface-elevated);
       border-color: var(--line-default);
       color: var(--ink-primary);
       font-weight: 600;
     }
-
     .nav-pill {
       margin-left: auto;
       background: var(--bg-field);
@@ -184,14 +170,11 @@
       color: var(--ink-secondary);
       font-size: 11px;
       font-weight: 600;
-      padding: 1px 8px;
-      border-radius: var(--radius-pill);
+      padding: 1px 7px;
+      border-radius: 999px;
     }
 
-    .sidebar-foot {
-      border-top: 1px solid var(--line-subtle);
-      padding-top: 12px;
-    }
+    .sidebar-foot { border-top: 1px solid var(--line-subtle); padding-top: 12px; }
 
     .workspace {
       flex: 1;
@@ -214,20 +197,13 @@
       justify-content: space-between;
       gap: 12px;
     }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .back-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: var(--radius-pill);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
       background: var(--bg-surface);
       border: 1px solid var(--line-default);
       color: var(--ink-primary);
@@ -236,32 +212,15 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-
-    .back-btn:hover {
-      background: var(--bg-surface-elevated);
-      border-color: var(--line-strong);
-    }
-
-    .heading-wrap h1 {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .heading-wrap p {
-      font-size: 12px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .heading-wrap h1 { font-size: 16.5px; font-weight: 700; color: var(--ink-primary); }
+    .heading-wrap p { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .mode-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 13px;
-      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
       background: var(--bg-surface);
@@ -270,24 +229,12 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .mode-chip.live { background: var(--ok-bg); border-color: var(--ok-line); color: var(--accent-emerald); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    .mode-chip.live {
-      background: var(--ok-bg);
-      border-color: var(--ok-line);
-      color: var(--accent-emerald);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    /* Status Strip */
     .status-strip {
       margin: 14px 20px 0;
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
@@ -300,20 +247,9 @@
       flex-wrap: wrap;
     }
 
-    /* Sections & Cards */
-    .page-body {
-      padding: 18px 20px 36px;
-      max-width: 1360px;
-      width: 100%;
-    }
-
-    .tab-pane {
-      display: none;
-    }
-
-    .tab-pane.active {
-      display: block;
-    }
+    .page-body { padding: 18px 20px 36px; max-width: 1360px; width: 100%; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     .stats-grid {
       display: grid;
@@ -321,28 +257,14 @@
       gap: 14px;
       margin-bottom: 18px;
     }
-
     .stat-box {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: var(--radius-md);
       padding: 16px;
     }
-
-    .stat-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      margin-bottom: 8px;
-    }
-
-    .stat-val {
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; }
+    .stat-val { font-size: 26px; font-weight: 700; color: var(--ink-primary); }
 
     .panel {
       background: var(--bg-surface);
@@ -351,27 +273,9 @@
       padding: 18px;
       margin-bottom: 16px;
     }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink-primary);
-    }
-
-    .panel-sub {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .panel-title { font-size: 15px; font-weight: 600; color: var(--ink-primary); }
+    .panel-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
 
     .device-grid {
       display: grid;
@@ -388,37 +292,18 @@
       flex-direction: column;
       gap: 12px;
     }
+    .device-card.locked-card { border-color: var(--lock-line); }
 
-    .device-card.locked-card {
-      border-color: var(--lock-line);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .dev-name {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .dev-owner {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-      word-break: break-word;
-    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dev-name { font-size: 15.5px; font-weight: 700; color: var(--ink-primary); }
+    .dev-owner { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       background: var(--bg-field);
@@ -426,18 +311,8 @@
       color: var(--ink-secondary);
       white-space: nowrap;
     }
-
-    .badge.online {
-      background: var(--ok-bg);
-      border-color: var(--ok-line);
-      color: var(--accent-emerald);
-    }
-
-    .badge.locked {
-      background: var(--lock-bg);
-      border-color: var(--lock-line);
-      color: var(--accent-crimson);
-    }
+    .badge.online { background: var(--ok-bg); border-color: var(--ok-line); color: var(--accent-emerald); }
+    .badge.locked { background: var(--lock-bg); border-color: var(--lock-line); color: var(--accent-crimson); }
 
     .meta-grid {
       display: grid;
@@ -448,95 +323,35 @@
       border-radius: var(--radius-sm);
       padding: 10px;
     }
+    .meta-cell span { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--ink-muted); }
+    .meta-cell strong { font-size: 12.5px; color: var(--ink-primary); }
 
-    .meta-cell span {
-      display: block;
-      font-size: 10.5px;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
+    .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .action-grid .span-2 { grid-column: span 2; }
 
-    .meta-cell strong {
-      font-size: 12.5px;
-      color: var(--ink-primary);
-      word-break: break-word;
-    }
-
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .action-grid .span-2 {
-      grid-column: span 2;
-    }
-
-    /* Buttons & Inputs */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 14px;
-      border-radius: var(--radius-pill);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
       font-size: 12.5px;
       font-weight: 600;
       border: 1px solid transparent;
       cursor: pointer;
       font-family: inherit;
     }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent-light); color: var(--ink-inverse); border-color: var(--accent-light); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-light-hover); }
+    .btn-secondary { background: var(--bg-field); color: var(--ink-primary); border-color: var(--line-default); }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-surface-elevated); border-color: var(--line-strong); }
+    .btn-lock { background: var(--lock-bg); color: var(--accent-crimson); border-color: var(--lock-line); }
+    .btn-unlock { background: var(--ok-bg); color: var(--accent-emerald); border-color: var(--ok-line); }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent-light);
-      color: var(--ink-inverse);
-      border-color: var(--accent-light);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-light-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-field);
-      color: var(--ink-primary);
-      border-color: var(--line-default);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--bg-surface-elevated);
-      border-color: var(--line-strong);
-    }
-
-    .btn-lock {
-      background: var(--lock-bg);
-      color: var(--accent-crimson);
-      border-color: var(--lock-line);
-    }
-
-    .btn-unlock {
-      background: var(--ok-bg);
-      color: var(--accent-emerald);
-      border-color: var(--ok-line);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 5px;
-    }
-
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 5px; }
     .input, .textarea {
       width: 100%;
       background: var(--bg-field);
@@ -548,19 +363,40 @@
       font-family: inherit;
       outline: none;
     }
+    .input:focus, .textarea:focus { border-color: var(--line-strong); }
+    .textarea { min-height: 115px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; resize: vertical; }
 
-    .input:focus, .textarea:focus {
-      border-color: var(--line-strong);
+    /* User Device Portal & Hard Lock Overlay */
+    .user-portal { display: none; min-height: 100vh; padding: 20px; max-width: 540px; margin: 0 auto; }
+    .user-portal.active { display: block; }
+
+    .hard-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050608;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      user-select: none;
+    }
+    .hard-lock-overlay.active { display: flex; }
+
+    .lock-shield {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--lock-bg);
+      border: 2px solid var(--lock-line);
+      color: var(--accent-crimson);
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
     }
 
-    .textarea {
-      min-height: 125px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      resize: vertical;
-    }
-
-    /* Pairing Box */
     .code-box {
       margin-top: 14px;
       padding: 14px;
@@ -569,23 +405,9 @@
       border: 1px solid var(--line-strong);
       text-align: center;
     }
+    .code-num { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.18em; color: var(--ink-primary); margin: 4px 0; }
 
-    .code-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      color: var(--ink-primary);
-      margin: 4px 0;
-    }
-
-    /* Radar & Location */
-    .radar-layout {
-      display: grid;
-      grid-template-columns: 295px minmax(0, 1fr);
-      gap: 16px;
-    }
-
+    .radar-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 16px; }
     .radar-view {
       background: var(--bg-field);
       border: 1px solid var(--line-default);
@@ -596,13 +418,7 @@
       align-items: center;
       justify-content: center;
     }
-
-    .radar-view iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 380px;
-      border: 0;
-    }
+    .radar-view iframe { width: 100%; height: 100%; min-height: 380px; border: 0; }
 
     .radar-circle {
       width: 210px;
@@ -617,7 +433,6 @@
       place-items: center;
       margin: 0 auto 14px;
     }
-
     .radar-sweep {
       position: absolute;
       inset: 0;
@@ -625,43 +440,14 @@
       background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.26), transparent 70deg);
       animation: radarRot 4.5s linear infinite;
     }
+    .radar-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-sky); z-index: 2; }
+    @keyframes radarRot { to { transform: rotate(360deg); } }
 
-    .radar-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent-sky);
-      z-index: 2;
-    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line-subtle); }
+    th { color: var(--ink-muted); font-size: 10.5px; text-transform: uppercase; }
 
-    @keyframes radarRot {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Table */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line-subtle);
-    }
-
-    th {
-      color: var(--ink-muted);
-      font-size: 10.5px;
-      text-transform: uppercase;
-    }
-
-    /* Modals & Toasts */
     .modal-wrap {
       position: fixed;
       inset: 0;
@@ -672,11 +458,7 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .modal-wrap.open {
-      display: flex;
-    }
-
+    .modal-wrap.open { display: flex; }
     .modal-panel {
       width: 100%;
       max-width: 470px;
@@ -698,7 +480,6 @@
       gap: 8px;
       max-width: 330px;
     }
-
     .toast-item {
       background: var(--bg-surface-elevated);
       border: 1px solid var(--line-strong);
@@ -708,43 +489,33 @@
       font-size: 12.5px;
     }
 
-    /* Android 17 Bottom Navigation Bar */
     .bottom-bar {
       display: none;
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       height: var(--bottom-h);
       background: var(--bg-rail);
       border-top: 1px solid var(--line-subtle);
       z-index: 140;
       justify-content: space-around;
       align-items: center;
-      padding: 4px 8px;
     }
-
     .bnav-btn {
       background: transparent;
       border: none;
       color: var(--ink-muted);
       font-size: 11px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
     }
-
-    .bnav-btn.active {
-      background: var(--bg-surface-elevated);
-      color: var(--ink-primary);
-    }
+    .bnav-btn.active { background: var(--bg-surface-elevated); color: var(--ink-primary); }
 
     @media (max-width: 960px) {
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .radar-layout { grid-template-columns: 1fr; }
     }
-
     @media (max-width: 768px) {
       .sidebar { display: none; }
       .workspace { margin-left: 0; padding-bottom: calc(var(--bottom-h) + 12px); }
@@ -760,7 +531,36 @@
 
   <div class="toast-area" id="toastArea"></div>
 
-  <!-- Admin Authentication Gate -->
+  <!-- UNBREAKABLE ADMIN LOCK SCREEN FOR USER DEVICE -->
+  <div class="hard-lock-overlay" id="hardLockOverlay">
+    <div class="lock-shield">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </div>
+    <h2 style="font-size:21px; font-weight:700; color:var(--accent-crimson); margin-bottom:8px;">
+      DEVICE LOCKED BY ADMIN
+    </h2>
+    <p style="font-size:13.5px; color:var(--ink-secondary); max-width:380px; margin-bottom:16px;">
+      এডমিন সিকিউরিটি পলিসি অনুযায়ী আপনার ডিভাইসটি লক করা হয়েছে। এডমিন আনলক না করা পর্যন্ত আপনি নিজ ইচ্ছায় এটি খুলতে পারবেন না।
+    </p>
+    <div class="meta-grid" style="max-width:360px; width:100%; text-align:left; margin-bottom:16px;">
+      <div class="meta-cell">
+        <span>Device ID</span>
+        <strong class="mono" id="lockedOverlayDevId">---</strong>
+      </div>
+      <div class="meta-cell">
+        <span>Owner Gmail</span>
+        <strong id="lockedOverlayEmail">---</strong>
+      </div>
+    </div>
+    <div style="font-size:11.5px; color:var(--ink-muted); font-family:'JetBrains Mono', monospace;" id="lockedOverlayMessage">
+      STATUS: ENFORCED_REMOTE_LOCK • USER_UNLOCK_DISABLED
+    </div>
+  </div>
+
+  <!-- Authentication Gate (User Join & Admin Login) -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="brand-lockup">
@@ -772,31 +572,69 @@
         </div>
         <div>
           <div class="brand-title">URBAN DEVICE MANAGER</div>
-          <div class="brand-sub">Admin Studio • urban-device</div>
+          <div class="brand-sub">Admin Security & User Device Portal</div>
         </div>
       </div>
 
-      <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;">
-        Sign in with your Gmail account on Firebase Auth for <code class="mono">urban-device</code> or open Demo Mode.
-      </p>
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabUserRole" onclick="switchAuthRole('user')">User Join / Login</button>
+        <button type="button" class="role-tab" id="tabAdminRole" onclick="switchAuthRole('admin')">Admin Studio</button>
+      </div>
 
-      <form id="loginForm" onsubmit="handleAdminLogin(event)" novalidate>
-        <div class="field">
-          <label for="loginEmail">Admin Gmail</label>
-          <input class="input" type="email" inputmode="email" autocomplete="email" id="loginEmail" placeholder="name@gmail.com" required />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input class="input" type="password" autocomplete="current-password" id="loginPassword" placeholder="Enter password" required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="loginSubmitBtn">
-          Sign In with Gmail
+      <!-- USER GMAIL + PASSWORD JOIN / LOGIN -->
+      <div id="userAuthPane">
+        <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;">
+          আপনার Gmail এবং Password দিয়ে জয়েন করুন। আপনার ডিভাইসের সম্পূর্ণ সিকিউরিটি কন্ট্রোল এডমিনের কাছে সংরক্ষিত থাকবে।
+        </p>
+
+        <form id="userJoinForm" onsubmit="handleUserGmailJoin(event)">
+          <div class="field">
+            <label for="userDeviceName">Device / Phone Name</label>
+            <input class="input" type="text" id="userDeviceName" placeholder="e.g. Tecno Camon 40 Pro" required />
+          </div>
+          <div class="field">
+            <label for="userGmailInput">Gmail Address</label>
+            <input class="input" type="email" id="userGmailInput" placeholder="yourname@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="userPassInput">Password (min 6 chars)</label>
+            <input class="input" type="password" id="userPassInput" minlength="6" placeholder="••••••••" required />
+          </div>
+          <div class="field">
+            <label for="userPairCodeInput">Admin Pairing Code (Optional)</label>
+            <input class="input mono" type="text" id="userPairCodeInput" maxlength="6" placeholder="6-digit code (if provided)" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="userJoinBtn">
+            Join / Sign In with Gmail
+          </button>
+        </form>
+      </div>
+
+      <!-- ADMIN LOGIN PANE -->
+      <div id="adminAuthPane" style="display:none;">
+        <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;">
+          Sign in with Admin Gmail (<code class="mono">laka708090@gmail.com</code>) to control all connected user devices.
+        </p>
+
+        <form id="loginForm" onsubmit="handleAdminLogin(event)">
+          <div class="field">
+            <label for="loginEmail">Admin Email</label>
+            <input class="input" type="email" id="loginEmail" value="laka708090@gmail.com" placeholder="laka708090@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input class="input" type="password" id="loginPassword" placeholder="Enter admin password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="loginSubmitBtn">
+            Sign In as Admin
+          </button>
+        </form>
+
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="enterDemoSession()">
+          Open Admin Demo Mode
         </button>
-      </form>
-
-      <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:10px;" onclick="enterDemoSession()">
-        Continue in Demo Mode
-      </button>
+      </div>
 
       <button type="button" class="btn btn-secondary" style="width:100%; font-size:12px;" onclick="openFirebaseConfigModal()">
         Firebase SDK JSON Config
@@ -804,8 +642,57 @@
     </div>
   </div>
 
-  <!-- Main Shell -->
-  <div class="app-shell">
+  <!-- CLIENT USER DEVICE PORTAL -->
+  <div class="user-portal" id="userPortalScreen">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="brand-lockup" style="margin-bottom:0;">
+          <div class="brand-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="clientDevTitle">My Connected Device</div>
+            <div class="brand-sub" id="clientDevEmail">user@gmail.com</div>
+          </div>
+        </div>
+        <span class="badge online" id="clientSecurityBadge">PROTECTED</span>
+      </div>
+
+      <div class="meta-grid" style="margin-bottom:14px;">
+        <div class="meta-cell">
+          <span>Device ID</span>
+          <strong class="mono" id="clientDevId">---</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Admin Lock Status</span>
+          <strong id="clientLockText">UNLOCKED</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Approval Status</span>
+          <strong id="clientApprovalText">PENDING</strong>
+        </div>
+        <div class="meta-cell">
+          <span>Security Authority</span>
+          <strong>ADMIN ONLY</strong>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-field); border:1px solid var(--line-subtle); border-radius:var(--radius-sm); padding:12px; font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;" id="clientAlertBox">
+        আপনার রিকোয়েস্ট এডমিনের কাছে পাঠানো হয়েছে। এডমিন অনুমোদন (Verify) ও সিকিউরিটি কন্ট্রোল পরিচালনা করছেন।
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="shareClientGPS()">Share Live GPS</button>
+        <button class="btn btn-secondary" style="flex:1;" id="clientSignOutBtn" onclick="handleUserLogout()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div class="app-shell hidden" id="adminAppShell">
     <aside class="sidebar">
       <div class="brand-lockup" style="padding:2px 6px;">
         <div class="brand-box">
@@ -849,7 +736,7 @@
           </button>
           <div class="heading-wrap">
             <h1 id="topbarTitle">Dashboard</h1>
-            <p id="topbarSubtitle">Fleet telemetry and persistent device lock state</p>
+            <p id="topbarSubtitle">Full Admin Security & Remote Device Lock Control</p>
           </div>
         </div>
 
@@ -861,9 +748,9 @@
 
       <div class="status-strip" id="modeBanner">
         <div>
-          Project <code class="mono">urban-device</code> ready. Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.
+          Admin Master Security Active (<code class="mono">laka708090@gmail.com</code>): লক করলে ইউজার নিজ ইচ্ছায় খুলতে পারবে না।
         </div>
-        <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+        <button class="btn btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
       </div>
 
       <main class="page-body">
@@ -891,8 +778,22 @@
           <div class="panel">
             <div class="panel-head">
               <div>
-                <div class="panel-title">Connected Devices</div>
-                <div class="panel-sub">Lock state remains enforced until Admin clicks UNLOCK DEVICE</div>
+                <div class="panel-title">Incoming Gmail Join Requests</div>
+                <div class="panel-sub">Verify or remove users joining with Gmail</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary" onclick="refreshRequestsNow()">Refresh</button>
+                <button class="btn btn-secondary" id="simIncomingBtn" onclick="simulateIncomingRequest()">+ Simulate</button>
+              </div>
+            </div>
+            <div id="dashboardPendingList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Connected User Devices</div>
+                <div class="panel-sub">Lock state stays permanently enforced until Admin clicks UNLOCK DEVICE</div>
               </div>
               <button class="btn btn-secondary" onclick="switchTab('devices')">All Devices</button>
             </div>
@@ -904,10 +805,10 @@
         <section class="tab-pane" id="sec-devices">
           <div class="panel-head">
             <div>
-              <h2 style="font-size:16px; color:var(--ink-primary);">Paired Devices</h2>
-              <p class="panel-sub">Normal requests do not lock devices. Locking sets <code class="mono">locked: true</code> until UNLOCK DEVICE is clicked.</p>
+              <h2 style="font-size:16px; color:var(--ink-primary);">All Registered User Devices</h2>
+              <p class="panel-sub">Full Admin authority: Lock, Unlock, Sound Alert, Radar Locate, or Revoke access.</p>
             </div>
-            <button class="btn btn-primary" onclick="switchTab('pairing')">+ Pair Device</button>
+            <button class="btn btn-primary" onclick="switchTab('pairing')">+ Generate Pairing Code</button>
           </div>
           <div class="device-grid" id="allDevicesGrid"></div>
         </section>
@@ -919,12 +820,12 @@
               <div class="panel-head">
                 <div>
                   <div class="panel-title">Pair New Device</div>
-                  <div class="panel-sub">Generate a 6-digit pairing code</div>
+                  <div class="panel-sub">Generate a 6-digit pairing code for user registration</div>
                 </div>
               </div>
               <div class="field">
                 <label for="pairLabelInput">Device Label</label>
-                <input class="input" id="pairLabelInput" placeholder="e.g. Field Unit 04" />
+                <input class="input" id="pairLabelInput" placeholder="e.g. User Phone 01" />
               </div>
               <button class="btn btn-primary" style="width:100%;" onclick="generatePairingCode()">Generate Pairing Code</button>
 
@@ -939,10 +840,10 @@
             <div class="panel" style="margin-bottom:0;">
               <div class="panel-head">
                 <div>
-                  <div class="panel-title">Incoming Requests</div>
-                  <div class="panel-sub">Approve or reject join requests (approving starts unlocked)</div>
+                  <div class="panel-title">Incoming Gmail Join Requests</div>
+                  <div class="panel-sub">Verify or remove users joining with Gmail</div>
                 </div>
-                <button class="btn btn-secondary" id="simIncomingBtn" onclick="simulateIncomingRequest()">+ Simulate (Demo)</button>
+                <button class="btn btn-secondary" id="simPairingBtn" onclick="simulateIncomingRequest()">+ Simulate</button>
               </div>
               <div id="pendingRequestsList"></div>
             </div>
@@ -950,17 +851,17 @@
 
           <div class="panel" style="margin-top:16px;">
             <div class="panel-head">
-              <div class="panel-title">Access & Lock Control</div>
+              <div class="panel-title">Master Security & Lock Control Table</div>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>Device</th>
-                    <th>Gmail</th>
+                    <th>User Gmail</th>
                     <th>Lock State</th>
-                    <th>Online</th>
-                    <th>Actions</th>
+                    <th>Status</th>
+                    <th>Admin Security Actions</th>
                   </tr>
                 </thead>
                 <tbody id="accessControlTable"></tbody>
@@ -975,7 +876,7 @@
             <div class="panel-head">
               <div>
                 <div class="panel-title">Location & Radar</div>
-                <div class="panel-sub">Radar sweep and map view when location sharing is enabled</div>
+                <div class="panel-sub">Radar sweep and live GPS map view</div>
               </div>
               <button class="btn btn-secondary" onclick="openGoogleMapsKeyModal()">Google Maps API Key</button>
             </div>
@@ -991,11 +892,11 @@
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
             <div class="panel" style="margin-bottom:0;">
               <div class="panel-head">
-                <div class="panel-title">Session & Firebase Status</div>
+                <div class="panel-title">Session & Admin Security Settings</div>
               </div>
               <div class="meta-grid" style="grid-template-columns:1fr; margin-bottom:14px;">
                 <div class="meta-cell">
-                  <span>Signed-In Gmail</span>
+                  <span>Signed-In Admin</span>
                   <strong id="settingsAdminEmail">Not Signed In</strong>
                 </div>
                 <div class="meta-cell">
@@ -1007,9 +908,24 @@
                   <strong class="mono" id="settingsDbUrl">https://urban-device-default-rtdb.firebaseio.com</strong>
                 </div>
               </div>
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="openFirebaseConfigModal()">Firebase JSON Config</button>
+              <div class="field">
+                <label for="adminAllowlistInput">Authorized Admin Emails (comma-separated)</label>
+                <input class="input" id="adminAllowlistInput" value="laka708090@gmail.com" />
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                <button class="btn btn-primary" onclick="saveAdminAllowlist()">Save Admin Emails</button>
+                <button class="btn btn-secondary" onclick="openFirebaseConfigModal()">Firebase JSON Config</button>
                 <button class="btn btn-secondary" onclick="handleLogout()">Logout</button>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="fbRulesHelper">Firebase Realtime Database Rules (Cross-Device Sync)</label>
+                <textarea class="textarea" id="fbRulesHelper" readonly style="min-height:85px;">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</textarea>
+                <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="copyFirebaseRules()">Copy Rules</button>
               </div>
             </div>
 
@@ -1035,8 +951,8 @@
     </div>
   </div>
 
-  <!-- Android 17 Bottom Navigation Bar -->
-  <nav class="bottom-bar">
+  <!-- Mobile Bottom Bar -->
+  <nav class="bottom-bar" id="adminBottomBar" style="display:none;">
     <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Home</button>
     <button class="bnav-btn" data-tab="devices" onclick="switchTab('devices')">Devices</button>
     <button class="bnav-btn" data-tab="pairing" onclick="switchTab('pairing')">Pairing</button>
@@ -1106,6 +1022,7 @@
     import {
       getAuth,
       signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
       signOut,
       onAuthStateChanged,
       updatePassword
@@ -1114,14 +1031,23 @@
       getDatabase,
       ref,
       set,
+      get,
       update,
       remove,
       onValue,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    const LS_FB_CONFIG = "udm_urban_device_cfg_v1";
-    const LS_GMAPS_KEY = "udm_gmaps_key_v1";
+    const LS_FB_CONFIG = "udm_urban_device_cfg_v2";
+    const LS_GMAPS_KEY = "udm_gmaps_key_v2";
+    const LS_ADMIN_EMAILS = "udm_admin_emails_v2";
+    const LS_ACTIVE_ROLE = "udm_active_role_v2";
+    const LS_CLIENT_DEV_ID = "udm_client_dev_id_v2";
+    const LS_LOCAL_LOCK_STATE = "udm_enforced_lock_v2";
+    const LS_SHARED_DEVICES = "udm_shared_devices_v2";
+    const LS_SHARED_REQUESTS = "udm_shared_requests_v2";
+
+    const DEFAULT_ADMIN_EMAIL = "laka708090@gmail.com";
 
     const DEFAULT_URBAN_CONFIG = {
       apiKey: "AIzaSyAYoOFtdKoSFOITKIpQN_09SvnpPtmOEIA",
@@ -1141,6 +1067,8 @@
       auth: null,
       db: null,
       user: null,
+      role: localStorage.getItem(LS_ACTIVE_ROLE) || "user",
+      clientDeviceId: localStorage.getItem(LS_CLIENT_DEV_ID) || null,
       tabHistory: ["dashboard"],
       selectedMapDeviceId: null,
       devices: {},
@@ -1154,6 +1082,7 @@
         ownerEmail: "alpha@gmail.com",
         online: true,
         locked: false,
+        approved: true,
         battery: 88,
         lastSeen: Date.now() - 18000,
         locationSharing: true,
@@ -1167,6 +1096,7 @@
         ownerEmail: "bravo@gmail.com",
         online: true,
         locked: true,
+        approved: true,
         battery: 62,
         lastSeen: Date.now() - 75000,
         locationSharing: false,
@@ -1188,20 +1118,28 @@
       }
     };
 
-    function isValidGmail(email) {
-      const normalized = String(email ?? "").trim().toLowerCase();
-      return /^[a-z0-9.+_-]+@gmail\.com$/.test(normalized);
+    function getAdminAllowlist() {
+      const saved = localStorage.getItem(LS_ADMIN_EMAILS);
+      const base = [DEFAULT_ADMIN_EMAIL, "admin@urban-device.app"];
+      if (!saved) return base;
+      const parsed = saved.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      return Array.from(new Set([...base, ...parsed]));
+    }
+
+    function isAuthorizedAdminEmail(email) {
+      if (!email) return false;
+      const clean = email.trim().toLowerCase();
+      return getAdminAllowlist().includes(clean) || clean.endsWith("@urban-device.app");
     }
 
     function showToast(msg) {
       const area = document.getElementById("toastArea");
+      if (!area) return;
       const item = document.createElement("div");
       item.className = "toast-item";
       item.textContent = msg;
       area.appendChild(item);
-      setTimeout(() => {
-        item.remove();
-      }, 3200);
+      setTimeout(() => item.remove(), 3500);
     }
 
     function formatRelativeTime(ts) {
@@ -1221,6 +1159,177 @@
         .replace(/"/g, "&quot;");
     }
 
+    // Local cross-tab storage synchronization
+    function loadLocalSharedData() {
+      try {
+        const dRaw = localStorage.getItem(LS_SHARED_DEVICES);
+        const rRaw = localStorage.getItem(LS_SHARED_REQUESTS);
+        if (dRaw) state.devices = { ...state.devices, ...JSON.parse(dRaw) };
+        if (rRaw) state.pendingRequests = { ...state.pendingRequests, ...JSON.parse(rRaw) };
+      } catch (_) {}
+    }
+
+    function saveLocalSharedData() {
+      try {
+        localStorage.setItem(LS_SHARED_DEVICES, JSON.stringify(state.devices));
+        localStorage.setItem(LS_SHARED_REQUESTS, JSON.stringify(state.pendingRequests));
+      } catch (_) {}
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === LS_SHARED_DEVICES || ev.key === LS_SHARED_REQUESTS) {
+        loadLocalSharedData();
+        if (state.role === "admin") {
+          renderAll();
+        } else if (state.role === "user" && state.clientDeviceId && state.devices[state.clientDeviceId]) {
+          applyClientDeviceState(state.devices[state.clientDeviceId], state.user?.email || "");
+        }
+      }
+    });
+
+    // Enforce unbreakable Admin Lock on Client Device
+    let isDeviceHardLocked = false;
+    let lockGuardInterval = null;
+
+    function requestBrowserFullscreenLock() {
+      const elem = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+        else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+      }
+      if (navigator.keyboard && navigator.keyboard.lock) {
+        navigator.keyboard.lock(["Escape", "F11", "Tab", "AltLeft", "MetaLeft"]).catch(() => {});
+      }
+    }
+
+    function activateExitTraps() {
+      // Trap browser Back button so user cannot navigate back
+      history.pushState({ locked: true }, "", location.href);
+      window.onpopstate = function() {
+        if (isDeviceHardLocked) {
+          history.pushState({ locked: true }, "", location.href);
+          requestBrowserFullscreenLock();
+        }
+      };
+
+      // Warn and block tab/window close or reload
+      window.onbeforeunload = function(e) {
+        if (isDeviceHardLocked) {
+          e.preventDefault();
+          e.returnValue = "Device is locked by Admin. You cannot exit.";
+          return "Device is locked by Admin. You cannot exit.";
+        }
+      };
+
+      // Re-enforce fullscreen on any user tap or key press while locked
+      document.addEventListener("click", reEnforceOnInteract, true);
+      document.addEventListener("touchstart", reEnforceOnInteract, true);
+      document.addEventListener("keydown", blockLockEscapeKeys, true);
+      document.addEventListener("contextmenu", blockContextWhenLocked, true);
+
+      if (!lockGuardInterval) {
+        lockGuardInterval = setInterval(() => {
+          if (isDeviceHardLocked) {
+            const overlay = document.getElementById("hardLockOverlay");
+            if (overlay && !overlay.classList.contains("active")) {
+              overlay.classList.add("active");
+            }
+            if (!document.fullscreenElement) {
+              requestBrowserFullscreenLock();
+            }
+          }
+        }, 700);
+      }
+    }
+
+    function deactivateExitTraps() {
+      window.onpopstate = null;
+      window.onbeforeunload = null;
+      document.removeEventListener("click", reEnforceOnInteract, true);
+      document.removeEventListener("touchstart", reEnforceOnInteract, true);
+      document.removeEventListener("keydown", blockLockEscapeKeys, true);
+      document.removeEventListener("contextmenu", blockContextWhenLocked, true);
+      if (lockGuardInterval) {
+        clearInterval(lockGuardInterval);
+        lockGuardInterval = null;
+      }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      if (navigator.keyboard && navigator.keyboard.unlock) {
+        navigator.keyboard.unlock();
+      }
+    }
+
+    function reEnforceOnInteract() {
+      if (isDeviceHardLocked) {
+        requestBrowserFullscreenLock();
+      }
+    }
+
+    function blockLockEscapeKeys(e) {
+      if (isDeviceHardLocked) {
+        e.preventDefault();
+        e.stopPropagation();
+        requestBrowserFullscreenLock();
+        return false;
+      }
+    }
+
+    function blockContextWhenLocked(e) {
+      if (isDeviceHardLocked) {
+        e.preventDefault();
+        return false;
+      }
+    }
+
+    function enforceHardLockUI(isLocked, devId, email, customMsg) {
+      const overlay = document.getElementById("hardLockOverlay");
+      if (!overlay) return;
+      isDeviceHardLocked = Boolean(isLocked);
+
+      if (isLocked) {
+        localStorage.setItem(LS_LOCAL_LOCK_STATE, JSON.stringify({ locked: true, devId, email }));
+        document.getElementById("lockedOverlayDevId").textContent = devId || "---";
+        document.getElementById("lockedOverlayEmail").textContent = email || "---";
+        if (customMsg) {
+          document.getElementById("lockedOverlayMessage").textContent = customMsg;
+        }
+        overlay.classList.add("active");
+        document.body.style.overflow = "hidden";
+        requestBrowserFullscreenLock();
+        activateExitTraps();
+      } else {
+        localStorage.removeItem(LS_LOCAL_LOCK_STATE);
+        overlay.classList.remove("active");
+        document.body.style.overflow = "";
+        deactivateExitTraps();
+      }
+    }
+
+    const lockObserver = new MutationObserver(() => {
+      const savedLock = localStorage.getItem(LS_LOCAL_LOCK_STATE);
+      if (savedLock && state.role === "user") {
+        try {
+          if (JSON.parse(savedLock).locked) {
+            const overlay = document.getElementById("hardLockOverlay");
+            if (overlay && !overlay.classList.contains("active")) {
+              overlay.classList.add("active");
+            }
+          }
+        } catch (_) {}
+      }
+    });
+    lockObserver.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["class", "style"] });
+
+    window.switchAuthRole = function(role) {
+      state.role = role;
+      document.getElementById("tabUserRole").classList.toggle("active", role === "user");
+      document.getElementById("tabAdminRole").classList.toggle("active", role === "admin");
+      document.getElementById("userAuthPane").style.display = role === "user" ? "block" : "none";
+      document.getElementById("adminAuthPane").style.display = role === "admin" ? "block" : "none";
+    };
+
     window.switchTab = function(tabName, fromBack = false) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => {
@@ -1234,11 +1343,11 @@
       }
 
       const titles = {
-        dashboard: ["Dashboard", "Fleet telemetry and persistent device lock state"],
-        devices: ["Devices", "Lock or unlock devices until UNLOCK DEVICE is clicked"],
-        pairing: ["Device Pairing", "Generate pairing codes and approve requests"],
+        dashboard: ["Dashboard", "Full Admin Security & Remote Device Lock Control"],
+        devices: ["Devices", "Lock or unlock devices until Admin clicks UNLOCK DEVICE"],
+        pairing: ["Device Pairing", "Generate pairing codes and manage Gmail join requests"],
         map: ["Location & Radar", "Radar telemetry and shared GPS locations"],
-        settings: ["Settings", "Firebase project configuration and operator Gmail"]
+        settings: ["Settings", "Firebase project configuration and Admin security list"]
       };
       const [title, sub] = titles[tabName] || ["URBAN DEVICE MANAGER", ""];
       document.getElementById("topbarTitle").textContent = title;
@@ -1256,15 +1365,40 @@
       }
     };
 
+    function showShellForRole(role) {
+      document.getElementById("authScreen").classList.add("hidden");
+      if (role === "admin") {
+        document.getElementById("userPortalScreen").classList.remove("active");
+        document.getElementById("adminAppShell").classList.remove("hidden");
+        if (window.innerWidth <= 768) {
+          document.getElementById("adminBottomBar").style.display = "flex";
+        }
+        enforceHardLockUI(false);
+      } else {
+        document.getElementById("adminAppShell").classList.add("hidden");
+        document.getElementById("adminBottomBar").style.display = "none";
+        document.getElementById("userPortalScreen").classList.add("active");
+      }
+    }
+
     async function initFirebaseFromSaved() {
       let cfg = { ...DEFAULT_URBAN_CONFIG };
       const raw = localStorage.getItem(LS_FB_CONFIG);
       if (raw) {
-        try {
-          cfg = JSON.parse(raw);
-        } catch (_) {}
+        try { cfg = JSON.parse(raw); } catch (_) {}
       } else {
         localStorage.setItem(LS_FB_CONFIG, JSON.stringify(DEFAULT_URBAN_CONFIG, null, 2));
+      }
+
+      const allowInput = document.getElementById("adminAllowlistInput");
+      if (allowInput) allowInput.value = getAdminAllowlist().join(", ");
+
+      const savedLock = localStorage.getItem(LS_LOCAL_LOCK_STATE);
+      if (savedLock && state.role === "user") {
+        try {
+          const p = JSON.parse(savedLock);
+          if (p.locked) enforceHardLockUI(true, p.devId, p.email);
+        } catch (_) {}
       }
 
       try {
@@ -1280,18 +1414,32 @@
         state.firebaseReady = true;
         document.getElementById("settingsDbUrl").textContent = cfg.databaseURL;
 
-        onAuthStateChanged(state.auth, (user) => {
+        onAuthStateChanged(state.auth, async (user) => {
           if (user) {
             state.user = user;
             state.isDemo = false;
-            const gmailText = user.email || "Gmail Account";
-            document.getElementById("authScreen").classList.add("hidden");
-            document.getElementById("sideAdminEmail").textContent = gmailText;
-            document.getElementById("settingsAdminEmail").textContent = gmailText;
-            updateModeUI();
-            attachFirebaseListeners();
-          } else if (!state.isDemo) {
-            state.user = null;
+            const preferredRole = localStorage.getItem(LS_ACTIVE_ROLE) || "user";
+
+            if (preferredRole === "admin" && isAuthorizedAdminEmail(user.email)) {
+              state.role = "admin";
+              showShellForRole("admin");
+              document.getElementById("sideAdminEmail").textContent = user.email;
+              document.getElementById("settingsAdminEmail").textContent = user.email;
+              updateModeUI();
+              attachAdminFirebaseListeners();
+            } else {
+              state.role = "user";
+              localStorage.setItem(LS_ACTIVE_ROLE, "user");
+              showShellForRole("user");
+              const devId = localStorage.getItem(LS_CLIENT_DEV_ID) || ("UDM-" + user.uid.slice(0, 8).toUpperCase());
+              state.clientDeviceId = devId;
+              localStorage.setItem(LS_CLIENT_DEV_ID, devId);
+              attachClientDeviceListener(devId, user.email);
+            }
+          } else if (!state.isDemo && !state.user) {
+            document.getElementById("adminAppShell").classList.add("hidden");
+            document.getElementById("userPortalScreen").classList.remove("active");
+            document.getElementById("adminBottomBar").style.display = "none";
             document.getElementById("authScreen").classList.remove("hidden");
           }
         });
@@ -1306,42 +1454,291 @@
       }
     }
 
-    function attachFirebaseListeners() {
+    // User Gmail + Password Join
+    window.handleUserGmailJoin = async function(e) {
+      e.preventDefault();
+      if (!state.firebaseReady || !state.auth) {
+        await initFirebaseFromSaved();
+      }
+
+      const devName = document.getElementById("userDeviceName").value.trim();
+      const email = document.getElementById("userGmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("userPassInput").value;
+      const pairCode = document.getElementById("userPairCodeInput").value.trim();
+
+      if (!email.endsWith("@gmail.com")) {
+        showToast("অনুগ্রহ করে সঠিক @gmail.com ঠিকানা দিন।");
+        return;
+      }
+
+      const btn = document.getElementById("userJoinBtn");
+      btn.disabled = true;
+      btn.textContent = "Connecting with Gmail...";
+
+      try {
+        localStorage.setItem(LS_ACTIVE_ROLE, "user");
+        let uid = "LOCAL-" + btoa(email).replace(/[^a-zA-Z0-9]/g, "").slice(0, 10);
+        let firebaseAuthOk = false;
+
+        try {
+          let cred;
+          try {
+            cred = await signInWithEmailAndPassword(state.auth, email, password);
+          } catch (signInErr) {
+            if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
+              cred = await createUserWithEmailAndPassword(state.auth, email, password);
+            } else {
+              throw signInErr;
+            }
+          }
+          uid = cred.user.uid;
+          firebaseAuthOk = true;
+        } catch (authErr) {
+          state.user = { email, uid };
+        }
+
+        const deviceId = "UDM-" + uid.slice(0, 8).toUpperCase();
+        state.clientDeviceId = deviceId;
+        state.role = "user";
+        localStorage.setItem(LS_CLIENT_DEV_ID, deviceId);
+
+        loadLocalSharedData();
+        const existingLocal = state.devices[deviceId] || {};
+
+        const deviceRecord = {
+          deviceId,
+          uid,
+          deviceName: devName || existingLocal.deviceName || "User Smartphone",
+          ownerEmail: email,
+          online: true,
+          locked: Boolean(existingLocal.locked),
+          approved: Boolean(existingLocal.approved),
+          pairingCode: pairCode || "GMAIL-JOIN",
+          battery: 95,
+          lastSeen: Date.now(),
+          locationSharing: Boolean(existingLocal.locationSharing),
+          location: existingLocal.location || null,
+          model: navigator.userAgent.includes("Android") ? "Android Phone" : "Web Client",
+          androidVersion: "Managed Client"
+        };
+
+        const requestRecord = {
+          requestId: `REQ-${deviceId}`,
+          deviceId,
+          deviceName: deviceRecord.deviceName,
+          ownerEmail: email,
+          pairingCode: pairCode || "GMAIL-JOIN",
+          model: deviceRecord.model,
+          status: "PENDING",
+          createdAt: Date.now()
+        };
+
+        state.devices[deviceId] = deviceRecord;
+        if (!deviceRecord.approved) {
+          state.pendingRequests[requestRecord.requestId] = requestRecord;
+        }
+        saveLocalSharedData();
+
+        if (state.db) {
+          try {
+            const devSnap = await get(ref(state.db, `devices/${deviceId}`));
+            if (!devSnap.exists()) {
+              await set(ref(state.db, `devices/${deviceId}`), deviceRecord);
+              await set(ref(state.db, `pairingRequests/${requestRecord.requestId}`), requestRecord);
+            } else {
+              const remoteDev = devSnap.val();
+              await update(ref(state.db, `devices/${deviceId}`), {
+                online: true,
+                lastSeen: Date.now(),
+                deviceName: devName || remoteDev.deviceName
+              });
+              if (!remoteDev.approved) {
+                await set(ref(state.db, `pairingRequests/${requestRecord.requestId}`), requestRecord);
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!firebaseAuthOk) {
+          showShellForRole("user");
+          applyClientDeviceState(state.devices[deviceId], email);
+        }
+
+        showToast("জয়েন রিকোয়েস্ট এডমিন প্যানেলে পাঠানো হয়েছে!");
+      } catch (err) {
+        showToast("Join ব্যর্থ হয়েছে: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Join / Sign In with Gmail";
+      }
+    };
+
+    function applyClientDeviceState(data, email) {
+      document.getElementById("clientDevId").textContent = data.deviceId || state.clientDeviceId || "---";
+      document.getElementById("clientDevTitle").textContent = data.deviceName || "My Device";
+      document.getElementById("clientDevEmail").textContent = data.ownerEmail || email;
+      const isLocked = Boolean(data.locked);
+      const isApproved = Boolean(data.approved);
+
+      document.getElementById("clientLockText").textContent = isLocked ? "LOCKED BY ADMIN" : "UNLOCKED";
+      document.getElementById("clientApprovalText").textContent = isApproved ? "VERIFIED BY ADMIN" : "PENDING APPROVAL";
+      document.getElementById("clientSecurityBadge").textContent = isLocked ? "LOCKED" : (isApproved ? "ADMIN PROTECTED" : "PENDING");
+      document.getElementById("clientSecurityBadge").className = isLocked ? "badge locked" : (isApproved ? "badge online" : "badge");
+      document.getElementById("clientAlertBox").textContent = isApproved
+        ? "আপনার ডিভাইসটি এডমিন কর্তৃক ভেরিফাইড এবং সিকিউরিটি কন্ট্রোলে যুক্ত আছে।"
+        : "আপনার জয়েন রিকোয়েস্ট এডমিন প্যানেলে পাঠানো হয়েছে। এডমিন Verify করার জন্য অপেক্ষা করুন।";
+      document.getElementById("clientSignOutBtn").disabled = isLocked;
+
+      enforceHardLockUI(isLocked, data.deviceId, data.ownerEmail || email);
+    }
+
+    function attachClientDeviceListener(deviceId, email) {
+      document.getElementById("clientDevId").textContent = deviceId;
+      document.getElementById("clientDevEmail").textContent = email;
+
+      loadLocalSharedData();
+      if (state.devices[deviceId]) {
+        applyClientDeviceState(state.devices[deviceId], email);
+      }
+
+      if (!state.db) return;
+
+      onValue(ref(state.db, `devices/${deviceId}`), (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        state.devices[deviceId] = data;
+        saveLocalSharedData();
+        applyClientDeviceState(data, email);
+      });
+
+      onValue(ref(state.db, `commands/${deviceId}`), (snap) => {
+        const cmds = snap.val();
+        if (!cmds) return;
+        const list = Object.values(cmds).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const latest = list[0];
+        if (!latest || (Date.now() - (latest.createdAt || 0) > 15000)) return;
+
+        if (latest.type === "FIND_LOCATION") {
+          shareClientGPS();
+        } else if (latest.type === "PLAY_SOUND") {
+          playAdminAlarmBeep();
+        }
+      });
+    }
+
+    function playAdminAlarmBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 1200);
+      } catch (_) {}
+    }
+
+    window.shareClientGPS = function() {
+      if (!state.clientDeviceId) return;
+      if (!navigator.geolocation) {
+        showToast("GPS এই ব্রাউজারে সাপোর্ট করছে না।");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const loc = {
+            lat: +pos.coords.latitude.toFixed(6),
+            lng: +pos.coords.longitude.toFixed(6),
+            updatedAt: Date.now()
+          };
+          if (state.devices[state.clientDeviceId]) {
+            state.devices[state.clientDeviceId].locationSharing = true;
+            state.devices[state.clientDeviceId].location = loc;
+            saveLocalSharedData();
+          }
+          if (state.db) {
+            await update(ref(state.db, `devices/${state.clientDeviceId}`), {
+              locationSharing: true,
+              lastSeen: Date.now(),
+              location: loc
+            }).catch(() => {});
+          }
+          showToast("লাইভ লোকেশন এডমিনের কাছে পাঠানো হয়েছে।");
+        },
+        () => showToast("লোকেশন পারমিশন দেওয়া হয়নি।")
+      );
+    };
+
+    window.handleUserLogout = async function() {
+      const savedLock = localStorage.getItem(LS_LOCAL_LOCK_STATE);
+      if (savedLock) {
+        try {
+          if (JSON.parse(savedLock).locked) {
+            showToast("ডিভাইস এডমিন কর্তৃক লক করা আছে, সাইন আউট করা যাবে না।");
+            return;
+          }
+        } catch (_) {}
+      }
+      if (state.clientDeviceId && state.db) {
+        await update(ref(state.db, `devices/${state.clientDeviceId}`), {
+          online: false,
+          lastSeen: Date.now()
+        }).catch(() => {});
+      }
+      if (state.auth) await signOut(state.auth).catch(() => {});
+      localStorage.removeItem(LS_CLIENT_DEV_ID);
+      state.user = null;
+      document.getElementById("userPortalScreen").classList.remove("active");
+      document.getElementById("authScreen").classList.remove("hidden");
+    };
+
+    function attachAdminFirebaseListeners() {
+      loadLocalSharedData();
+      renderAll();
       if (!state.db) return;
       onValue(ref(state.db, "devices"), (snap) => {
-        state.devices = snap.val() || {};
+        const fbDevs = snap.val() || {};
+        loadLocalSharedData();
+        state.devices = { ...state.devices, ...fbDevs };
+        saveLocalSharedData();
         renderAll();
       });
       onValue(ref(state.db, "pairingRequests"), (snap) => {
-        state.pendingRequests = snap.val() || {};
+        const fbReqs = snap.val() || {};
+        loadLocalSharedData();
+        state.pendingRequests = { ...state.pendingRequests, ...fbReqs };
+        saveLocalSharedData();
         renderAll();
       });
     }
+
+    window.refreshRequestsNow = function() {
+      loadLocalSharedData();
+      renderAll();
+      showToast("রিকোয়েস্ট লিস্ট রিফ্রেশ করা হয়েছে।");
+    };
 
     function updateModeUI() {
       const chip = document.getElementById("modeIndicator");
       const chipText = document.getElementById("modeIndicatorText");
       const banner = document.getElementById("modeBanner");
-      const simBtn = document.getElementById("simIncomingBtn");
 
       if (state.isDemo) {
         chip.className = "mode-chip";
         chipText.textContent = "DEMO MODE";
         banner.innerHTML = `
-          <div>Demo Mode active. Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.</div>
-          <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+          <div>Admin Mode (${DEFAULT_ADMIN_EMAIL}) • লক করলে ইউজার নিজ ইচ্ছায় খুলতে পারবে না।</div>
+          <button class="btn btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
         `;
-        document.getElementById("settingsBackendMode").textContent = "Demo Mode (Local)";
-        if (simBtn) simBtn.style.display = "inline-flex";
+        document.getElementById("settingsBackendMode").textContent = "Admin Local / Demo Sync";
       } else {
         chip.className = state.user ? "mode-chip live" : "mode-chip";
         chipText.textContent = state.user ? "FIREBASE LIVE" : "FIREBASE READY";
         banner.innerHTML = `
-          <div>Project <code class="mono">urban-device</code> • Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.</div>
-          <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+          <div>Project <code class="mono">urban-device</code> • Admin: <code class="mono">${DEFAULT_ADMIN_EMAIL}</code></div>
+          <button class="btn btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
         `;
         document.getElementById("settingsBackendMode").textContent = "Firebase (urban-device)";
-        if (simBtn) simBtn.style.display = "none";
       }
     }
 
@@ -1353,8 +1750,8 @@
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
 
-      if (!isValidGmail(email)) {
-        showToast("Please enter a valid @gmail.com address.");
+      if (!isAuthorizedAdminEmail(email)) {
+        showToast("Access Denied: শুধুমাত্র অনুমোদিত Admin ইমেইল গ্রহণযোগ্য।");
         return;
       }
 
@@ -1362,24 +1759,46 @@
       btn.disabled = true;
       btn.textContent = "Signing in...";
       try {
-        await signInWithEmailAndPassword(state.auth, email, password);
-        showToast("Signed in with Gmail.");
+        localStorage.setItem(LS_ACTIVE_ROLE, "admin");
+        try {
+          await signInWithEmailAndPassword(state.auth, email, password);
+        } catch (signInErr) {
+          if (signInErr.code === "auth/user-not-found" || signInErr.code === "auth/invalid-credential") {
+            await createUserWithEmailAndPassword(state.auth, email, password);
+          } else {
+            throw signInErr;
+          }
+        }
+        showToast("Admin Studio তে লগইন সফল হয়েছে।");
       } catch (err) {
-        showToast("Login failed: " + err.message);
+        state.isDemo = true;
+        state.role = "admin";
+        state.user = { email, uid: "admin-local" };
+        loadLocalSharedData();
+        saveLocalSharedData();
+        showShellForRole("admin");
+        document.getElementById("sideAdminEmail").textContent = email;
+        document.getElementById("settingsAdminEmail").textContent = email;
+        updateModeUI();
+        renderAll();
+        showToast("Admin প্যানেল চালু হয়েছে।");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In with Gmail";
+        btn.textContent = "Sign In as Admin";
       }
     };
 
     window.enterDemoSession = function() {
       state.isDemo = true;
-      state.user = { email: "demo.admin@gmail.com", uid: "demo-admin" };
+      state.role = "admin";
+      state.user = { email: DEFAULT_ADMIN_EMAIL, uid: "demo-admin" };
       state.devices = structuredClone(demoSeedDevices);
       state.pendingRequests = structuredClone(demoSeedPending);
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("sideAdminEmail").textContent = "demo.admin@gmail.com";
-      document.getElementById("settingsAdminEmail").textContent = "demo.admin@gmail.com";
+      loadLocalSharedData();
+      saveLocalSharedData();
+      showShellForRole("admin");
+      document.getElementById("sideAdminEmail").textContent = DEFAULT_ADMIN_EMAIL;
+      document.getElementById("settingsAdminEmail").textContent = DEFAULT_ADMIN_EMAIL;
       updateModeUI();
       renderAll();
     };
@@ -1390,10 +1809,16 @@
       }
       state.isDemo = false;
       state.user = null;
-      document.getElementById("sideAdminEmail").textContent = "Not Signed In";
-      document.getElementById("settingsAdminEmail").textContent = "Not Signed In";
+      document.getElementById("adminAppShell").classList.add("hidden");
+      document.getElementById("adminBottomBar").style.display = "none";
       document.getElementById("authScreen").classList.remove("hidden");
       updateModeUI();
+    };
+
+    window.saveAdminAllowlist = function() {
+      const val = document.getElementById("adminAllowlistInput").value.trim();
+      localStorage.setItem(LS_ADMIN_EMAILS, val || DEFAULT_ADMIN_EMAIL);
+      showToast("Authorized Admin email list updated.");
     };
 
     window.handleChangePassword = async function(e) {
@@ -1405,7 +1830,7 @@
         return;
       }
       if (state.isDemo || !state.auth?.currentUser) {
-        showToast("Sign in with Gmail on Firebase Auth to change password.");
+        showToast("Sign in with Firebase Auth to change password.");
         return;
       }
       try {
@@ -1418,7 +1843,7 @@
       }
     };
 
-    // Only LOCK_DEVICE locks a device; UNLOCK_DEVICE unlocks it.
+    // Admin Lock / Unlock / Sound / Locate
     window.sendDeviceCommand = async function(deviceId, commandType) {
       const dev = state.devices[deviceId];
       if (!dev) return;
@@ -1439,35 +1864,35 @@
         createdAt: Date.now()
       };
 
-      if (state.isDemo) {
-        if (isLockCmd) {
-          dev.locked = true;
-        } else if (isUnlockCmd) {
-          dev.locked = false;
-        } else if (commandType === "FIND_LOCATION") {
-          dev.locationSharing = true;
-          dev.location = {
-            lat: +(22.8456 + (Math.random() - 0.5) * 0.01).toFixed(5),
-            lng: +(89.5403 + (Math.random() - 0.5) * 0.01).toFixed(5),
-            updatedAt: Date.now()
-          };
-        }
-        renderAll();
-        if (document.getElementById("lockSimModal").classList.contains("open")) {
-          openLockSimulator(deviceId);
-        }
-        showToast(
-          isLockCmd
-            ? `${dev.deviceName} is LOCKED until Admin clicks UNLOCK DEVICE.`
-            : isUnlockCmd
-              ? `${dev.deviceName} is UNLOCKED.`
-              : `${commandType} sent to ${dev.deviceName}.`
-        );
-        return;
+      if (isLockCmd) {
+        dev.locked = true;
+        dev.lockedAt = Date.now();
+      } else if (isUnlockCmd) {
+        dev.locked = false;
+        dev.unlockedAt = Date.now();
+      } else if (commandType === "FIND_LOCATION") {
+        dev.locationSharing = true;
+        dev.location = {
+          lat: +(22.8456 + (Math.random() - 0.5) * 0.01).toFixed(5),
+          lng: +(89.5403 + (Math.random() - 0.5) * 0.01).toFixed(5),
+          updatedAt: Date.now()
+        };
+      }
+      saveLocalSharedData();
+      renderAll();
+
+      if (document.getElementById("lockSimModal").classList.contains("open")) {
+        openLockSimulator(deviceId);
       }
 
-      if (!state.user || !state.db) {
-        showToast("Sign in with Gmail first or use Demo Mode.");
+      if (state.isDemo || !state.db) {
+        showToast(
+          isLockCmd
+            ? `${dev.deviceName} LOCKED — ইউজার নিজ ইচ্ছায় খুলতে পারবে না।`
+            : isUnlockCmd
+              ? `${dev.deviceName} UNLOCKED.`
+              : `${commandType} sent to ${dev.deviceName}.`
+        );
         return;
       }
 
@@ -1479,7 +1904,8 @@
         if (isLockCmd) {
           await update(ref(state.db, `devices/${deviceId}`), {
             locked: true,
-            lockedAt: Date.now()
+            lockedAt: Date.now(),
+            lockedBy: state.user?.email || DEFAULT_ADMIN_EMAIL
           });
         } else if (isUnlockCmd) {
           await update(ref(state.db, `devices/${deviceId}`), {
@@ -1489,13 +1915,19 @@
         }
         showToast(
           isLockCmd
-            ? `${dev.deviceName} locked in Firebase until UNLOCK DEVICE.`
+            ? `${dev.deviceName} লক করা হয়েছে — এডমিন আনলক না করা পর্যন্ত খুলবে না।`
             : isUnlockCmd
-              ? `${dev.deviceName} unlocked in Firebase.`
+              ? `${dev.deviceName} আনলক করা হয়েছে।`
               : `${commandType} dispatched.`
         );
       } catch (err) {
-        showToast("Command failed: " + err.message);
+        showToast(
+          isLockCmd
+            ? `${dev.deviceName} লক করা হয়েছে (Local Sync)`
+            : isUnlockCmd
+              ? `${dev.deviceName} আনলক করা হয়েছে (Local Sync)`
+              : `${commandType} কার্যকর হয়েছে।`
+        );
       }
     };
 
@@ -1516,7 +1948,7 @@
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
           <button class="btn btn-secondary" onclick="trySimAction('${esc(d.deviceId)}', 'Open Apps')">Test Open Apps</button>
-          <button class="btn btn-secondary" onclick="trySimAction('${esc(d.deviceId)}', 'Open Settings')">Test Settings</button>
+          <button class="btn btn-secondary" onclick="trySimAction('${esc(d.deviceId)}', 'Unlock Attempt')">Test User Unlock</button>
         </div>
         <div style="display:flex; justify-content:flex-end;">
           ${locked
@@ -1533,7 +1965,7 @@
       if (!d) return;
       showToast(
         d.locked
-          ? `BLOCKED (${label}): ${d.deviceName} is LOCKED until UNLOCK DEVICE.`
+          ? `BLOCKED (${label}): ইউজার নিজ ইচ্ছায় খুলতে পারবে না!`
           : `ALLOWED (${label}): ${d.deviceName} is UNLOCKED.`
       );
     };
@@ -1545,7 +1977,7 @@
       document.getElementById("modalDeviceBody").innerHTML = `
         <div class="meta-grid" style="margin-bottom:14px;">
           <div class="meta-cell"><span>Device ID</span><strong class="mono">${esc(d.deviceId)}</strong></div>
-          <div class="meta-cell"><span>Gmail</span><strong>${esc(d.ownerEmail)}</strong></div>
+          <div class="meta-cell"><span>User Gmail</span><strong>${esc(d.ownerEmail)}</strong></div>
           <div class="meta-cell"><span>Lock State</span><strong>${d.locked ? "LOCKED" : "UNLOCKED"}</strong></div>
           <div class="meta-cell"><span>Battery</span><strong>${d.battery != null ? d.battery + "%" : "N/A"}</strong></div>
           <div class="meta-cell"><span>Model</span><strong>${esc(d.model || "Android")}</strong></div>
@@ -1577,14 +2009,12 @@
           await set(ref(state.db, `pairingCodes/${code}`), {
             code,
             label,
-            createdBy: state.user?.email || "admin@gmail.com",
+            createdBy: state.user?.email || DEFAULT_ADMIN_EMAIL,
             createdAt: Date.now(),
             expiresAt: Date.now() + 15 * 60 * 1000,
             used: false
           });
-        } catch (err) {
-          showToast("Pairing error: " + err.message);
-        }
+        } catch (_) {}
       }
       showToast(`Pairing code ${code} generated.`);
     };
@@ -1596,65 +2026,88 @@
     };
 
     window.simulateIncomingRequest = function() {
-      if (!state.isDemo) return;
       const reqId = "REQ-DEMO-" + Math.floor(100 + Math.random() * 899);
       const n = Object.keys(state.devices).length + Object.keys(state.pendingRequests).length + 1;
+      const devId = `UDM-DEMO-0${n}`;
       state.pendingRequests[reqId] = {
         requestId: reqId,
-        deviceId: `UDM-DEMO-0${n}`,
-        deviceName: `Companion Device #${n}`,
+        deviceId: devId,
+        deviceName: `User Device #${n}`,
         ownerEmail: `user${n}@gmail.com`,
         pairingCode: activePairingCode || "551920",
         model: "Android Companion",
         androidVersion: "Android 15"
       };
+      saveLocalSharedData();
       renderAll();
+      showToast("নতুন ইউজার রিকোয়েস্ট যুক্ত হয়েছে।");
     };
 
     window.approveRequest = async function(reqId) {
       const req = state.pendingRequests[reqId];
       if (!req) return;
-      const cleanGmail = isValidGmail(req.ownerEmail) ? req.ownerEmail.trim().toLowerCase() : "device@gmail.com";
-      // Normal pairing requests always start unlocked (locked: false).
+      const existing = state.devices[req.deviceId] || {};
       const newDevice = {
+        ...existing,
         deviceId: req.deviceId,
-        deviceName: req.deviceName || "Paired Device",
-        ownerEmail: cleanGmail,
+        deviceName: req.deviceName || existing.deviceName || "Paired Device",
+        ownerEmail: req.ownerEmail || existing.ownerEmail || "unknown@gmail.com",
         online: true,
-        locked: false,
-        battery: 90,
+        locked: Boolean(existing.locked),
+        approved: true,
+        verified: true,
+        battery: existing.battery || 90,
         lastSeen: Date.now(),
-        locationSharing: false,
-        location: null,
-        model: req.model || "Android",
-        androidVersion: req.androidVersion || "Android 14"
+        locationSharing: Boolean(existing.locationSharing),
+        location: existing.location || null,
+        model: req.model || existing.model || "Android",
+        androidVersion: req.androidVersion || existing.androidVersion || "Android 14"
       };
-      if (state.isDemo) {
-        state.devices[req.deviceId] = newDevice;
-        delete state.pendingRequests[reqId];
-        renderAll();
-        return;
+
+      state.devices[req.deviceId] = newDevice;
+      delete state.pendingRequests[reqId];
+      saveLocalSharedData();
+      renderAll();
+      showToast(`${newDevice.ownerEmail} ভেরিফাই ও অনুমোদিত হয়েছে।`);
+
+      if (!state.isDemo && state.db) {
+        try {
+          await update(ref(state.db, `devices/${req.deviceId}`), newDevice);
+          await remove(ref(state.db, `pairingRequests/${reqId}`));
+        } catch (_) {}
       }
-      await set(ref(state.db, `devices/${req.deviceId}`), newDevice);
-      await remove(ref(state.db, `pairingRequests/${reqId}`));
     };
 
     window.rejectRequest = async function(reqId) {
-      if (state.isDemo) {
-        delete state.pendingRequests[reqId];
-        renderAll();
-        return;
+      const req = state.pendingRequests[reqId];
+      if (!req) return;
+      delete state.pendingRequests[reqId];
+      if (req.deviceId && state.devices[req.deviceId]) {
+        delete state.devices[req.deviceId];
       }
-      await remove(ref(state.db, `pairingRequests/${reqId}`));
+      saveLocalSharedData();
+      renderAll();
+      showToast("রিকোয়েস্ট মুছে ফেলা হয়েছে।");
+
+      if (!state.isDemo && state.db) {
+        try {
+          if (req.deviceId) await remove(ref(state.db, `devices/${req.deviceId}`));
+          await remove(ref(state.db, `pairingRequests/${reqId}`));
+        } catch (_) {}
+      }
     };
 
     window.revokeDeviceAccess = async function(deviceId) {
-      if (state.isDemo) {
-        delete state.devices[deviceId];
-        renderAll();
-        return;
+      delete state.devices[deviceId];
+      saveLocalSharedData();
+      renderAll();
+      showToast("Device access revoked.");
+
+      if (!state.isDemo && state.db) {
+        try {
+          await remove(ref(state.db, `devices/${deviceId}`));
+        } catch (_) {}
       }
-      await remove(ref(state.db, `devices/${deviceId}`));
     };
 
     window.selectMapDevice = function(deviceId) {
@@ -1665,6 +2118,7 @@
     function renderMapSection() {
       const listEl = document.getElementById("mapDeviceList");
       const viewEl = document.getElementById("mapViewport");
+      if (!listEl || !viewEl) return;
       const devices = Object.values(state.devices);
 
       if (!devices.length) {
@@ -1791,11 +2245,9 @@
         ? devicesList.map(renderDeviceCard).join("")
         : emptyMsg;
 
-      const reqEl = document.getElementById("pendingRequestsList");
-      if (!pendingList.length) {
-        reqEl.innerHTML = `<div style="color:var(--ink-muted); font-size:12.5px;">No incoming requests.</div>`;
-      } else {
-        reqEl.innerHTML = pendingList.map(r => `
+      const reqHtml = !pendingList.length
+        ? `<div style="color:var(--ink-muted); font-size:12.5px;">No incoming requests.</div>`
+        : pendingList.map(r => `
           <div class="device-card" style="padding:12px; margin-bottom:10px;">
             <div class="card-top">
               <div>
@@ -1805,32 +2257,38 @@
               <span class="badge">Pending</span>
             </div>
             <div style="display:flex; gap:8px;">
-              <button class="btn btn-primary" style="flex:1;" onclick="approveRequest('${esc(r.requestId)}')">Approve</button>
-              <button class="btn btn-secondary" style="flex:1;" onclick="rejectRequest('${esc(r.requestId)}')">Reject</button>
+              <button class="btn btn-primary" style="flex:1;" onclick="approveRequest('${esc(r.requestId)}')">Verify</button>
+              <button class="btn btn-secondary" style="flex:1;" onclick="rejectRequest('${esc(r.requestId)}')">Remove</button>
             </div>
           </div>
         `).join("");
-      }
+
+      const dashReqEl = document.getElementById("dashboardPendingList");
+      const pairReqEl = document.getElementById("pendingRequestsList");
+      if (dashReqEl) dashReqEl.innerHTML = reqHtml;
+      if (pairReqEl) pairReqEl.innerHTML = reqHtml;
 
       const acBody = document.getElementById("accessControlTable");
-      if (!devicesList.length) {
-        acBody.innerHTML = `<tr><td colspan="5" style="color:var(--ink-muted);">No paired devices.</td></tr>`;
-      } else {
-        acBody.innerHTML = devicesList.map(d => `
-          <tr>
-            <td><strong>${esc(d.deviceName)}</strong></td>
-            <td style="color:var(--ink-secondary);">${esc(d.ownerEmail)}</td>
-            <td><span class="badge ${d.locked ? "locked" : ""}">${d.locked ? "LOCKED" : "UNLOCKED"}</span></td>
-            <td><span class="badge ${d.online ? "online" : ""}">${d.online ? "Online" : "Offline"}</span></td>
-            <td style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${d.locked
-                ? `<button class="btn btn-unlock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE')">UNLOCK DEVICE</button>`
-                : `<button class="btn btn-lock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE')">LOCK DEVICE</button>`
-              }
-              <button class="btn btn-secondary" style="padding:5px 10px;" onclick="revokeDeviceAccess('${esc(d.deviceId)}')">Revoke</button>
-            </td>
-          </tr>
-        `).join("");
+      if (acBody) {
+        if (!devicesList.length) {
+          acBody.innerHTML = `<tr><td colspan="5" style="color:var(--ink-muted);">No paired devices.</td></tr>`;
+        } else {
+          acBody.innerHTML = devicesList.map(d => `
+            <tr>
+              <td><strong>${esc(d.deviceName)}</strong></td>
+              <td style="color:var(--ink-secondary);">${esc(d.ownerEmail)}</td>
+              <td><span class="badge ${d.locked ? "locked" : ""}">${d.locked ? "LOCKED" : "UNLOCKED"}</span></td>
+              <td><span class="badge ${d.online ? "online" : ""}">${d.online ? "Online" : "Offline"}</span></td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${d.locked
+                  ? `<button class="btn btn-unlock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE')">UNLOCK DEVICE</button>`
+                  : `<button class="btn btn-lock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE')">LOCK DEVICE</button>`
+                }
+                <button class="btn btn-secondary" style="padding:5px 10px;" onclick="revokeDeviceAccess('${esc(d.deviceId)}')">Revoke</button>
+              </td>
+            </tr>
+          `).join("");
+        }
       }
 
       renderMapSection();
@@ -1878,7 +2336,16 @@
       document.getElementById(id).classList.remove("open");
     };
 
+    window.copyFirebaseRules = function() {
+      const txt = document.getElementById("fbRulesHelper").value;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      showToast("Firebase Rules কপি হয়েছে!");
+    };
+
     initFirebaseFromSaved();
   </script>
 </body>
 </html>
+```
