@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080a0e" />
+  <title>URBAN DEVICE MANAGER — Admin Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Android 17 style dark slate-monochrome design system (no glass blur or gold accents) */
+    :root {
+      --bg-base: #080a0e;
+      --bg-rail: #0d1016;
+      --bg-surface: #12161f;
+      --bg-surface-elevated: #181e2a;
+      --bg-field: #0b0e14;
+
+      --line-subtle: #1e2534;
+      --line-default: #2b3446;
+      --line-strong: #475569;
+
+      --ink-primary: #f1f5f9;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --ink-inverse: #090c10;
+
+      --accent-light: #e2e8f0;
+      --accent-light-hover: #ffffff;
+      --accent-emerald: #34d399;
+      --accent-crimson: #f87171;
+      --accent-sky: #38bdf8;
+
+      --ok-bg: #0f2922;
+      --ok-line: #1f5c4b;
+      --lock-bg: #2c1316;
+      --lock-line: #6e262e;
+
+      --rail-width: 248px;
+      --bottom-h: 64px;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(circle at 50% 0%, #111724 0%, #080a0e 60%);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Authentication Screen */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .auth-screen.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-box {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Main Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--rail-width);
+      background: var(--bg-rail);
+      border-right: 1px solid var(--line-subtle);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+    }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-surface-elevated);
+      border-color: var(--line-default);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-pill {
+      margin-left: auto;
+      background: var(--bg-field);
+      border: 1px solid var(--line-default);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--line-subtle);
+      padding-top: 12px;
+    }
+
+    .workspace {
+      flex: 1;
+      margin-left: var(--rail-width);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--line-subtle);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-default);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-surface-elevated);
+      border-color: var(--line-strong);
+    }
+
+    .heading-wrap h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .heading-wrap p {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-default);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mode-chip.live {
+      background: var(--ok-bg);
+      border-color: var(--ok-line);
+      color: var(--accent-emerald);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Status Strip */
+    .status-strip {
+      margin: 14px 20px 0;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Sections & Cards */
+    .page-body {
+      padding: 18px 20px 36px;
+      max-width: 1360px;
+      width: 100%;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+
+    .device-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .device-card.locked-card {
+      border-color: var(--lock-line);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dev-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .dev-owner {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-field);
+      border: 1px solid var(--line-default);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge.online {
+      background: var(--ok-bg);
+      border-color: var(--ok-line);
+      color: var(--accent-emerald);
+    }
+
+    .badge.locked {
+      background: var(--lock-bg);
+      border-color: var(--lock-line);
+      color: var(--accent-crimson);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-field);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .meta-cell span {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .meta-cell strong {
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-light);
+      color: var(--ink-inverse);
+      border-color: var(--accent-light);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-light-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-field);
+      color: var(--ink-primary);
+      border-color: var(--line-default);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-surface-elevated);
+      border-color: var(--line-strong);
+    }
+
+    .btn-lock {
+      background: var(--lock-bg);
+      color: var(--accent-crimson);
+      border-color: var(--lock-line);
+    }
+
+    .btn-unlock {
+      background: var(--ok-bg);
+      color: var(--accent-emerald);
+      border-color: var(--ok-line);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: var(--bg-field);
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--line-strong);
+    }
+
+    .textarea {
+      min-height: 125px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      resize: vertical;
+    }
+
+    /* Pairing Box */
+    .code-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-field);
+      border: 1px solid var(--line-strong);
+      text-align: center;
+    }
+
+    .code-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--ink-primary);
+      margin: 4px 0;
+    }
+
+    /* Radar & Location */
+    .radar-layout {
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .radar-view {
+      background: var(--bg-field);
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius-md);
+      min-height: 380px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-view iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 380px;
+      border: 0;
+    }
+
+    .radar-circle {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      position: relative;
+      border: 1px solid var(--line-strong);
+      background:
+        radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.2) 70%),
+        repeating-radial-gradient(circle, transparent 0, transparent 34px, rgba(148, 163, 184, 0.16) 35px, transparent 36px);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.26), transparent 70deg);
+      animation: radarRot 4.5s linear infinite;
+    }
+
+    .radar-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-sky);
+      z-index: 2;
+    }
+
+    @keyframes radarRot {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    th {
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+
+    /* Modals & Toasts */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(4, 6, 9, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-wrap.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-default);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast-area {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 330px;
+    }
+
+    .toast-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-primary);
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    /* Android 17 Bottom Navigation Bar */
+    .bottom-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottom-h);
+      background: var(--bg-rail);
+      border-top: 1px solid var(--line-subtle);
+      z-index: 140;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px 8px;
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .bnav-btn.active {
+      background: var(--bg-surface-elevated);
+      color: var(--ink-primary);
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .radar-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .workspace { margin-left: 0; padding-bottom: calc(var(--bottom-h) + 12px); }
+      .bottom-bar { display: flex; }
+      .topbar { padding: 12px 14px; }
+      .status-strip { margin: 12px 14px 0; }
+      .page-body { padding: 14px; }
+      .device-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-area" id="toastArea"></div>
+
+  <!-- Admin Authentication Gate -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-box">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">URBAN DEVICE MANAGER</div>
+          <div class="brand-sub">Admin Studio • urban-device</div>
+        </div>
+      </div>
+
+      <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;">
+        Sign in with your Gmail account on Firebase Auth for <code class="mono">urban-device</code> or open Demo Mode.
+      </p>
+
+      <form id="loginForm" onsubmit="handleAdminLogin(event)" novalidate>
+        <div class="field">
+          <label for="loginEmail">Admin Gmail</label>
+          <input class="input" type="email" inputmode="email" autocomplete="email" id="loginEmail" placeholder="name@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input class="input" type="password" autocomplete="current-password" id="loginPassword" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="loginSubmitBtn">
+          Sign In with Gmail
+        </button>
+      </form>
+
+      <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:10px;" onclick="enterDemoSession()">
+        Continue in Demo Mode
+      </button>
+
+      <button type="button" class="btn btn-secondary" style="width:100%; font-size:12px;" onclick="openFirebaseConfigModal()">
+        Firebase SDK JSON Config
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-lockup" style="padding:2px 6px;">
+        <div class="brand-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" style="font-size:13px;">URBAN DEVICE</div>
+          <div class="brand-sub">ADMIN STUDIO</div>
+        </div>
+      </div>
+
+      <nav class="nav-stack">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="nav-btn" data-tab="devices" onclick="switchTab('devices')">
+          Devices <span class="nav-pill" id="sideDeviceCount">0</span>
+        </button>
+        <button class="nav-btn" data-tab="pairing" onclick="switchTab('pairing')">
+          Device Pairing <span class="nav-pill" id="pendingBadgeSide">0</span>
+        </button>
+        <button class="nav-btn" data-tab="map" onclick="switchTab('map')">Location & Radar</button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:8px; padding:0 4px;" id="sideAdminEmail">
+          Not Signed In
+        </div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="handleLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="back-btn" type="button" onclick="goBackTab()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            <span>Back</span>
+          </button>
+          <div class="heading-wrap">
+            <h1 id="topbarTitle">Dashboard</h1>
+            <p id="topbarSubtitle">Fleet telemetry and persistent device lock state</p>
+          </div>
+        </div>
+
+        <button class="mode-chip" id="modeIndicator" onclick="openFirebaseConfigModal()">
+          <span class="dot"></span>
+          <span id="modeIndicatorText">FIREBASE READY</span>
+        </button>
+      </header>
+
+      <div class="status-strip" id="modeBanner">
+        <div>
+          Project <code class="mono">urban-device</code> ready. Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.
+        </div>
+        <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+      </div>
+
+      <main class="page-body">
+        <!-- DASHBOARD -->
+        <section class="tab-pane active" id="sec-dashboard">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-top"><span>Total Devices</span><span class="badge">PAIRED</span></div>
+              <div class="stat-val" id="statTotal">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-top"><span>Locked Devices</span><span class="badge locked">LOCKED</span></div>
+              <div class="stat-val" id="statLocked">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-top"><span>Online Devices</span><span class="badge online">LIVE</span></div>
+              <div class="stat-val" id="statOnline">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-top"><span>Pending Requests</span><span class="badge">QUEUE</span></div>
+              <div class="stat-val" id="statPending">0</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Connected Devices</div>
+                <div class="panel-sub">Lock state remains enforced until Admin clicks UNLOCK DEVICE</div>
+              </div>
+              <button class="btn btn-secondary" onclick="switchTab('devices')">All Devices</button>
+            </div>
+            <div class="device-grid" id="recentDevicesGrid"></div>
+          </div>
+        </section>
+
+        <!-- DEVICES -->
+        <section class="tab-pane" id="sec-devices">
+          <div class="panel-head">
+            <div>
+              <h2 style="font-size:16px; color:var(--ink-primary);">Paired Devices</h2>
+              <p class="panel-sub">Normal requests do not lock devices. Locking sets <code class="mono">locked: true</code> until UNLOCK DEVICE is clicked.</p>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('pairing')">+ Pair Device</button>
+          </div>
+          <div class="device-grid" id="allDevicesGrid"></div>
+        </section>
+
+        <!-- PAIRING -->
+        <section class="tab-pane" id="sec-pairing">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Pair New Device</div>
+                  <div class="panel-sub">Generate a 6-digit pairing code</div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pairLabelInput">Device Label</label>
+                <input class="input" id="pairLabelInput" placeholder="e.g. Field Unit 04" />
+              </div>
+              <button class="btn btn-primary" style="width:100%;" onclick="generatePairingCode()">Generate Pairing Code</button>
+
+              <div class="code-box" id="pairingCodeBox" style="display:none;">
+                <div style="font-size:10.5px; color:var(--ink-muted);">PAIRING CODE</div>
+                <div class="code-num" id="generatedCodeText">------</div>
+                <div style="font-size:12px; color:var(--ink-secondary); margin-bottom:10px;" id="generatedCodeMeta"></div>
+                <button class="btn btn-secondary" onclick="copyPairingCode()">Copy Code</button>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Incoming Requests</div>
+                  <div class="panel-sub">Approve or reject join requests (approving starts unlocked)</div>
+                </div>
+                <button class="btn btn-secondary" id="simIncomingBtn" onclick="simulateIncomingRequest()">+ Simulate (Demo)</button>
+              </div>
+              <div id="pendingRequestsList"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-head">
+              <div class="panel-title">Access & Lock Control</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Gmail</th>
+                    <th>Lock State</th>
+                    <th>Online</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="accessControlTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOCATION & RADAR -->
+        <section class="tab-pane" id="sec-map">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Location & Radar</div>
+                <div class="panel-sub">Radar sweep and map view when location sharing is enabled</div>
+              </div>
+              <button class="btn btn-secondary" onclick="openGoogleMapsKeyModal()">Google Maps API Key</button>
+            </div>
+            <div class="radar-layout">
+              <div id="mapDeviceList" style="display:flex; flex-direction:column; gap:10px;"></div>
+              <div class="radar-view" id="mapViewport"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="tab-pane" id="sec-settings">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <div class="panel-title">Session & Firebase Status</div>
+              </div>
+              <div class="meta-grid" style="grid-template-columns:1fr; margin-bottom:14px;">
+                <div class="meta-cell">
+                  <span>Signed-In Gmail</span>
+                  <strong id="settingsAdminEmail">Not Signed In</strong>
+                </div>
+                <div class="meta-cell">
+                  <span>Runtime Mode</span>
+                  <strong id="settingsBackendMode">Firebase (urban-device)</strong>
+                </div>
+                <div class="meta-cell">
+                  <span>Realtime Database URL</span>
+                  <strong class="mono" id="settingsDbUrl">https://urban-device-default-rtdb.firebaseio.com</strong>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="openFirebaseConfigModal()">Firebase JSON Config</button>
+                <button class="btn btn-secondary" onclick="handleLogout()">Logout</button>
+              </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-head">
+                <div class="panel-title">Update Admin Password</div>
+              </div>
+              <form onsubmit="handleChangePassword(event)">
+                <div class="field">
+                  <label for="newPasswordInput">New Password (min 6 chars)</label>
+                  <input class="input" type="password" id="newPasswordInput" minlength="6" required placeholder="Enter new password" />
+                </div>
+                <div class="field">
+                  <label for="confirmPasswordInput">Confirm Password</label>
+                  <input class="input" type="password" id="confirmPasswordInput" minlength="6" required placeholder="Confirm new password" />
+                </div>
+                <button type="submit" class="btn btn-secondary">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Android 17 Bottom Navigation Bar -->
+  <nav class="bottom-bar">
+    <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Home</button>
+    <button class="bnav-btn" data-tab="devices" onclick="switchTab('devices')">Devices</button>
+    <button class="bnav-btn" data-tab="pairing" onclick="switchTab('pairing')">Pairing</button>
+    <button class="bnav-btn" data-tab="map" onclick="switchTab('map')">Radar</button>
+    <button class="bnav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+  </nav>
+
+  <!-- Device Details Modal -->
+  <div class="modal-wrap" id="deviceDetailsModal">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <div class="panel-title" id="modalDeviceTitle">Device Details</div>
+        <button class="btn btn-secondary" onclick="closeModal('deviceDetailsModal')">Close</button>
+      </div>
+      <div id="modalDeviceBody"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div class="modal-wrap" id="firebaseModal">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <div class="panel-title">Firebase Configuration</div>
+        <button class="btn btn-secondary" onclick="closeModal('firebaseModal')">Close</button>
+      </div>
+      <div class="field">
+        <label for="firebaseConfigInput">Config JSON (urban-device)</label>
+        <textarea class="textarea" id="firebaseConfigInput"></textarea>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="restoreDefaultUrbanConfig()">Restore Default</button>
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Maps API Key Modal -->
+  <div class="modal-wrap" id="mapsKeyModal">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <div class="panel-title">Google Maps Embed API Key</div>
+        <button class="btn btn-secondary" onclick="closeModal('mapsKeyModal')">Close</button>
+      </div>
+      <div class="field">
+        <label for="gmapsKeyInput">API Key (Optional)</label>
+        <input class="input" id="gmapsKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="saveGoogleMapsKey()">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock Simulator Modal -->
+  <div class="modal-wrap" id="lockSimModal">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <div class="panel-title" id="lockSimTitle">Target Device Simulator</div>
+        <button class="btn btn-secondary" onclick="closeModal('lockSimModal')">Close</button>
+      </div>
+      <div id="lockSimBody"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updatePassword
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      update,
+      remove,
+      onValue,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const LS_FB_CONFIG = "udm_urban_device_cfg_v1";
+    const LS_GMAPS_KEY = "udm_gmaps_key_v1";
+
+    const DEFAULT_URBAN_CONFIG = {
+      apiKey: "AIzaSyAYoOFtdKoSFOITKIpQN_09SvnpPtmOEIA",
+      authDomain: "urban-device.firebaseapp.com",
+      databaseURL: "https://urban-device-default-rtdb.firebaseio.com",
+      projectId: "urban-device",
+      storageBucket: "urban-device.firebasestorage.app",
+      messagingSenderId: "370863429796",
+      appId: "1:370863429796:web:16fc7d2783d04418d72e31",
+      measurementId: "G-WPJ5QZ3V87"
+    };
+
+    const state = {
+      isDemo: false,
+      firebaseReady: false,
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      tabHistory: ["dashboard"],
+      selectedMapDeviceId: null,
+      devices: {},
+      pendingRequests: {}
+    };
+
+    const demoSeedDevices = {
+      "UDM-DEMO-01": {
+        deviceId: "UDM-DEMO-01",
+        deviceName: "Field Unit Alpha",
+        ownerEmail: "alpha@gmail.com",
+        online: true,
+        locked: false,
+        battery: 88,
+        lastSeen: Date.now() - 18000,
+        locationSharing: true,
+        location: { lat: 22.8456, lng: 89.5403, updatedAt: Date.now() - 60000 },
+        model: "Pixel 8 Pro",
+        androidVersion: "Android 15"
+      },
+      "UDM-DEMO-02": {
+        deviceId: "UDM-DEMO-02",
+        deviceName: "Field Unit Bravo",
+        ownerEmail: "bravo@gmail.com",
+        online: true,
+        locked: true,
+        battery: 62,
+        lastSeen: Date.now() - 75000,
+        locationSharing: false,
+        location: null,
+        model: "Galaxy A55",
+        androidVersion: "Android 14"
+      }
+    };
+
+    const demoSeedPending = {
+      "REQ-DEMO-701": {
+        requestId: "REQ-DEMO-701",
+        deviceId: "UDM-DEMO-03",
+        deviceName: "Field Unit Charlie",
+        ownerEmail: "charlie@gmail.com",
+        pairingCode: "849201",
+        model: "Redmi Note 13",
+        androidVersion: "Android 14"
+      }
+    };
+
+    function isValidGmail(email) {
+      const normalized = String(email ?? "").trim().toLowerCase();
+      return /^[a-z0-9.+_-]+@gmail\.com$/.test(normalized);
+    }
+
+    function showToast(msg) {
+      const area = document.getElementById("toastArea");
+      const item = document.createElement("div");
+      item.className = "toast-item";
+      item.textContent = msg;
+      area.appendChild(item);
+      setTimeout(() => {
+        item.remove();
+      }, 3200);
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return "Never";
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return new Date(ts).toLocaleDateString();
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.switchTab = function(tabName, fromBack = false) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      const el = document.getElementById(`sec-${tabName}`);
+      if (el) el.classList.add("active");
+
+      if (!fromBack && state.tabHistory[state.tabHistory.length - 1] !== tabName) {
+        state.tabHistory.push(tabName);
+      }
+
+      const titles = {
+        dashboard: ["Dashboard", "Fleet telemetry and persistent device lock state"],
+        devices: ["Devices", "Lock or unlock devices until UNLOCK DEVICE is clicked"],
+        pairing: ["Device Pairing", "Generate pairing codes and approve requests"],
+        map: ["Location & Radar", "Radar telemetry and shared GPS locations"],
+        settings: ["Settings", "Firebase project configuration and operator Gmail"]
+      };
+      const [title, sub] = titles[tabName] || ["URBAN DEVICE MANAGER", ""];
+      document.getElementById("topbarTitle").textContent = title;
+      document.getElementById("topbarSubtitle").textContent = sub;
+      if (tabName === "map") renderMapSection();
+    };
+
+    window.goBackTab = function() {
+      if (state.tabHistory.length > 1) {
+        state.tabHistory.pop();
+        const prev = state.tabHistory[state.tabHistory.length - 1] || "dashboard";
+        switchTab(prev, true);
+      } else {
+        switchTab("dashboard", true);
+      }
+    };
+
+    async function initFirebaseFromSaved() {
+      let cfg = { ...DEFAULT_URBAN_CONFIG };
+      const raw = localStorage.getItem(LS_FB_CONFIG);
+      if (raw) {
+        try {
+          cfg = JSON.parse(raw);
+        } catch (_) {}
+      } else {
+        localStorage.setItem(LS_FB_CONFIG, JSON.stringify(DEFAULT_URBAN_CONFIG, null, 2));
+      }
+
+      try {
+        if (!cfg.apiKey || !cfg.databaseURL || !cfg.projectId) {
+          throw new Error("Missing Firebase config keys.");
+        }
+        if (getApps().length) {
+          await deleteApp(getApps()[0]);
+        }
+        state.app = initializeApp(cfg);
+        state.auth = getAuth(state.app);
+        state.db = getDatabase(state.app);
+        state.firebaseReady = true;
+        document.getElementById("settingsDbUrl").textContent = cfg.databaseURL;
+
+        onAuthStateChanged(state.auth, (user) => {
+          if (user) {
+            state.user = user;
+            state.isDemo = false;
+            const gmailText = user.email || "Gmail Account";
+            document.getElementById("authScreen").classList.add("hidden");
+            document.getElementById("sideAdminEmail").textContent = gmailText;
+            document.getElementById("settingsAdminEmail").textContent = gmailText;
+            updateModeUI();
+            attachFirebaseListeners();
+          } else if (!state.isDemo) {
+            state.user = null;
+            document.getElementById("authScreen").classList.remove("hidden");
+          }
+        });
+
+        updateModeUI();
+        return true;
+      } catch (err) {
+        state.firebaseReady = false;
+        showToast("Firebase init error: " + err.message);
+        updateModeUI();
+        return false;
+      }
+    }
+
+    function attachFirebaseListeners() {
+      if (!state.db) return;
+      onValue(ref(state.db, "devices"), (snap) => {
+        state.devices = snap.val() || {};
+        renderAll();
+      });
+      onValue(ref(state.db, "pairingRequests"), (snap) => {
+        state.pendingRequests = snap.val() || {};
+        renderAll();
+      });
+    }
+
+    function updateModeUI() {
+      const chip = document.getElementById("modeIndicator");
+      const chipText = document.getElementById("modeIndicatorText");
+      const banner = document.getElementById("modeBanner");
+      const simBtn = document.getElementById("simIncomingBtn");
+
+      if (state.isDemo) {
+        chip.className = "mode-chip";
+        chipText.textContent = "DEMO MODE";
+        banner.innerHTML = `
+          <div>Demo Mode active. Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.</div>
+          <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+        `;
+        document.getElementById("settingsBackendMode").textContent = "Demo Mode (Local)";
+        if (simBtn) simBtn.style.display = "inline-flex";
+      } else {
+        chip.className = state.user ? "mode-chip live" : "mode-chip";
+        chipText.textContent = state.user ? "FIREBASE LIVE" : "FIREBASE READY";
+        banner.innerHTML = `
+          <div>Project <code class="mono">urban-device</code> • Normal requests never lock devices; locked devices stay locked until Admin clicks <strong>UNLOCK DEVICE</strong>.</div>
+          <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
+        `;
+        document.getElementById("settingsBackendMode").textContent = "Firebase (urban-device)";
+        if (simBtn) simBtn.style.display = "none";
+      }
+    }
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      if (!state.firebaseReady || !state.auth) {
+        await initFirebaseFromSaved();
+      }
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!isValidGmail(email)) {
+        showToast("Please enter a valid @gmail.com address.");
+        return;
+      }
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(state.auth, email, password);
+        showToast("Signed in with Gmail.");
+      } catch (err) {
+        showToast("Login failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In with Gmail";
+      }
+    };
+
+    window.enterDemoSession = function() {
+      state.isDemo = true;
+      state.user = { email: "demo.admin@gmail.com", uid: "demo-admin" };
+      state.devices = structuredClone(demoSeedDevices);
+      state.pendingRequests = structuredClone(demoSeedPending);
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("sideAdminEmail").textContent = "demo.admin@gmail.com";
+      document.getElementById("settingsAdminEmail").textContent = "demo.admin@gmail.com";
+      updateModeUI();
+      renderAll();
+    };
+
+    window.handleLogout = async function() {
+      if (!state.isDemo && state.auth) {
+        await signOut(state.auth).catch(() => {});
+      }
+      state.isDemo = false;
+      state.user = null;
+      document.getElementById("sideAdminEmail").textContent = "Not Signed In";
+      document.getElementById("settingsAdminEmail").textContent = "Not Signed In";
+      document.getElementById("authScreen").classList.remove("hidden");
+      updateModeUI();
+    };
+
+    window.handleChangePassword = async function(e) {
+      e.preventDefault();
+      const p1 = document.getElementById("newPasswordInput").value;
+      const p2 = document.getElementById("confirmPasswordInput").value;
+      if (p1 !== p2) {
+        showToast("Passwords do not match.");
+        return;
+      }
+      if (state.isDemo || !state.auth?.currentUser) {
+        showToast("Sign in with Gmail on Firebase Auth to change password.");
+        return;
+      }
+      try {
+        await updatePassword(state.auth.currentUser, p1);
+        document.getElementById("newPasswordInput").value = "";
+        document.getElementById("confirmPasswordInput").value = "";
+        showToast("Password updated.");
+      } catch (err) {
+        showToast("Password update failed: " + err.message);
+      }
+    };
+
+    // Only LOCK_DEVICE locks a device; UNLOCK_DEVICE unlocks it.
+    window.sendDeviceCommand = async function(deviceId, commandType) {
+      const dev = state.devices[deviceId];
+      if (!dev) return;
+
+      const allowed = ["LOCK_DEVICE", "UNLOCK_DEVICE", "PLAY_SOUND", "STOP_SOUND", "FIND_LOCATION"];
+      if (!allowed.includes(commandType)) return;
+
+      const isLockCmd = commandType === "LOCK_DEVICE";
+      const isUnlockCmd = commandType === "UNLOCK_DEVICE";
+      const cmdId = "CMD-" + Date.now().toString(36).toUpperCase();
+
+      const payload = {
+        commandId: cmdId,
+        deviceId,
+        deviceName: dev.deviceName,
+        type: commandType,
+        locked: isLockCmd ? true : isUnlockCmd ? false : Boolean(dev.locked),
+        createdAt: Date.now()
+      };
+
+      if (state.isDemo) {
+        if (isLockCmd) {
+          dev.locked = true;
+        } else if (isUnlockCmd) {
+          dev.locked = false;
+        } else if (commandType === "FIND_LOCATION") {
+          dev.locationSharing = true;
+          dev.location = {
+            lat: +(22.8456 + (Math.random() - 0.5) * 0.01).toFixed(5),
+            lng: +(89.5403 + (Math.random() - 0.5) * 0.01).toFixed(5),
+            updatedAt: Date.now()
+          };
+        }
+        renderAll();
+        if (document.getElementById("lockSimModal").classList.contains("open")) {
+          openLockSimulator(deviceId);
+        }
+        showToast(
+          isLockCmd
+            ? `${dev.deviceName} is LOCKED until Admin clicks UNLOCK DEVICE.`
+            : isUnlockCmd
+              ? `${dev.deviceName} is UNLOCKED.`
+              : `${commandType} sent to ${dev.deviceName}.`
+        );
+        return;
+      }
+
+      if (!state.user || !state.db) {
+        showToast("Sign in with Gmail first or use Demo Mode.");
+        return;
+      }
+
+      try {
+        await set(ref(state.db, `commands/${deviceId}/${cmdId}`), {
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+        if (isLockCmd) {
+          await update(ref(state.db, `devices/${deviceId}`), {
+            locked: true,
+            lockedAt: Date.now()
+          });
+        } else if (isUnlockCmd) {
+          await update(ref(state.db, `devices/${deviceId}`), {
+            locked: false,
+            unlockedAt: Date.now()
+          });
+        }
+        showToast(
+          isLockCmd
+            ? `${dev.deviceName} locked in Firebase until UNLOCK DEVICE.`
+            : isUnlockCmd
+              ? `${dev.deviceName} unlocked in Firebase.`
+              : `${commandType} dispatched.`
+        );
+      } catch (err) {
+        showToast("Command failed: " + err.message);
+      }
+    };
+
+    window.openLockSimulator = function(deviceId) {
+      const d = state.devices[deviceId];
+      if (!d) return;
+      const locked = Boolean(d.locked);
+      document.getElementById("lockSimTitle").textContent = `Simulator — ${d.deviceName}`;
+      document.getElementById("lockSimBody").innerHTML = `
+        <div class="meta-grid" style="margin-bottom:12px;">
+          <div class="meta-cell"><span>Lock State</span><strong>${locked ? "LOCKED" : "UNLOCKED"}</strong></div>
+          <div class="meta-cell"><span>Enforcement</span><strong>${locked ? "Blocked until UNLOCK DEVICE" : "Normal Usage"}</strong></div>
+        </div>
+        <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:12px;">
+          ${locked
+            ? "Device is locked by Admin. User actions stay blocked until Admin clicks UNLOCK DEVICE."
+            : "Device is unlocked. Click LOCK DEVICE to lock until Admin unlocks."}
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-secondary" onclick="trySimAction('${esc(d.deviceId)}', 'Open Apps')">Test Open Apps</button>
+          <button class="btn btn-secondary" onclick="trySimAction('${esc(d.deviceId)}', 'Open Settings')">Test Settings</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          ${locked
+            ? `<button class="btn btn-unlock" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE')">UNLOCK DEVICE</button>`
+            : `<button class="btn btn-lock" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE')">LOCK DEVICE</button>`
+          }
+        </div>
+      `;
+      document.getElementById("lockSimModal").classList.add("open");
+    };
+
+    window.trySimAction = function(deviceId, label) {
+      const d = state.devices[deviceId];
+      if (!d) return;
+      showToast(
+        d.locked
+          ? `BLOCKED (${label}): ${d.deviceName} is LOCKED until UNLOCK DEVICE.`
+          : `ALLOWED (${label}): ${d.deviceName} is UNLOCKED.`
+      );
+    };
+
+    window.openDeviceDetails = function(deviceId) {
+      const d = state.devices[deviceId];
+      if (!d) return;
+      document.getElementById("modalDeviceTitle").textContent = d.deviceName;
+      document.getElementById("modalDeviceBody").innerHTML = `
+        <div class="meta-grid" style="margin-bottom:14px;">
+          <div class="meta-cell"><span>Device ID</span><strong class="mono">${esc(d.deviceId)}</strong></div>
+          <div class="meta-cell"><span>Gmail</span><strong>${esc(d.ownerEmail)}</strong></div>
+          <div class="meta-cell"><span>Lock State</span><strong>${d.locked ? "LOCKED" : "UNLOCKED"}</strong></div>
+          <div class="meta-cell"><span>Battery</span><strong>${d.battery != null ? d.battery + "%" : "N/A"}</strong></div>
+          <div class="meta-cell"><span>Model</span><strong>${esc(d.model || "Android")}</strong></div>
+          <div class="meta-cell"><span>Last Seen</span><strong>${formatRelativeTime(d.lastSeen)}</strong></div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          ${d.locked
+            ? `<button class="btn btn-unlock" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE'); closeModal('deviceDetailsModal');">UNLOCK DEVICE</button>`
+            : `<button class="btn btn-lock" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE'); closeModal('deviceDetailsModal');">LOCK DEVICE</button>`
+          }
+          <button class="btn btn-secondary" onclick="revokeDeviceAccess('${esc(d.deviceId)}'); closeModal('deviceDetailsModal');">Revoke</button>
+        </div>
+      `;
+      document.getElementById("deviceDetailsModal").classList.add("open");
+    };
+
+    let activePairingCode = null;
+
+    window.generatePairingCode = async function() {
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      const label = document.getElementById("pairLabelInput").value.trim() || "Companion Device";
+      activePairingCode = code;
+      document.getElementById("pairingCodeBox").style.display = "block";
+      document.getElementById("generatedCodeText").textContent = code;
+      document.getElementById("generatedCodeMeta").textContent = `${label} • Expires in 15 min`;
+
+      if (!state.isDemo && state.db) {
+        try {
+          await set(ref(state.db, `pairingCodes/${code}`), {
+            code,
+            label,
+            createdBy: state.user?.email || "admin@gmail.com",
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 15 * 60 * 1000,
+            used: false
+          });
+        } catch (err) {
+          showToast("Pairing error: " + err.message);
+        }
+      }
+      showToast(`Pairing code ${code} generated.`);
+    };
+
+    window.copyPairingCode = function() {
+      if (!activePairingCode) return;
+      navigator.clipboard?.writeText(activePairingCode).catch(() => {});
+      showToast("Pairing code copied.");
+    };
+
+    window.simulateIncomingRequest = function() {
+      if (!state.isDemo) return;
+      const reqId = "REQ-DEMO-" + Math.floor(100 + Math.random() * 899);
+      const n = Object.keys(state.devices).length + Object.keys(state.pendingRequests).length + 1;
+      state.pendingRequests[reqId] = {
+        requestId: reqId,
+        deviceId: `UDM-DEMO-0${n}`,
+        deviceName: `Companion Device #${n}`,
+        ownerEmail: `user${n}@gmail.com`,
+        pairingCode: activePairingCode || "551920",
+        model: "Android Companion",
+        androidVersion: "Android 15"
+      };
+      renderAll();
+    };
+
+    window.approveRequest = async function(reqId) {
+      const req = state.pendingRequests[reqId];
+      if (!req) return;
+      const cleanGmail = isValidGmail(req.ownerEmail) ? req.ownerEmail.trim().toLowerCase() : "device@gmail.com";
+      // Normal pairing requests always start unlocked (locked: false).
+      const newDevice = {
+        deviceId: req.deviceId,
+        deviceName: req.deviceName || "Paired Device",
+        ownerEmail: cleanGmail,
+        online: true,
+        locked: false,
+        battery: 90,
+        lastSeen: Date.now(),
+        locationSharing: false,
+        location: null,
+        model: req.model || "Android",
+        androidVersion: req.androidVersion || "Android 14"
+      };
+      if (state.isDemo) {
+        state.devices[req.deviceId] = newDevice;
+        delete state.pendingRequests[reqId];
+        renderAll();
+        return;
+      }
+      await set(ref(state.db, `devices/${req.deviceId}`), newDevice);
+      await remove(ref(state.db, `pairingRequests/${reqId}`));
+    };
+
+    window.rejectRequest = async function(reqId) {
+      if (state.isDemo) {
+        delete state.pendingRequests[reqId];
+        renderAll();
+        return;
+      }
+      await remove(ref(state.db, `pairingRequests/${reqId}`));
+    };
+
+    window.revokeDeviceAccess = async function(deviceId) {
+      if (state.isDemo) {
+        delete state.devices[deviceId];
+        renderAll();
+        return;
+      }
+      await remove(ref(state.db, `devices/${deviceId}`));
+    };
+
+    window.selectMapDevice = function(deviceId) {
+      state.selectedMapDeviceId = deviceId;
+      renderMapSection();
+    };
+
+    function renderMapSection() {
+      const listEl = document.getElementById("mapDeviceList");
+      const viewEl = document.getElementById("mapViewport");
+      const devices = Object.values(state.devices);
+
+      if (!devices.length) {
+        listEl.innerHTML = `<div style="color:var(--ink-muted); font-size:12.5px;">No devices available.</div>`;
+        viewEl.innerHTML = `<div style="padding:24px; color:var(--ink-muted);">No radar telemetry available.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = devices.map(d => {
+        const shared = Boolean(d.locationSharing && d.location && typeof d.location.lat === "number");
+        const active = (state.selectedMapDeviceId || devices[0].deviceId) === d.deviceId;
+        return `
+          <div class="device-card" style="padding:12px; cursor:pointer; border-color:${active ? "var(--line-strong)" : "var(--line-subtle)"};" onclick="selectMapDevice('${esc(d.deviceId)}')">
+            <div class="card-top">
+              <div>
+                <div class="dev-name" style="font-size:13.5px;">${esc(d.deviceName)}</div>
+                <div class="dev-owner">${esc(d.ownerEmail)}</div>
+              </div>
+              <span class="badge ${shared ? "online" : ""}">${shared ? "GPS" : "RADAR"}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--ink-secondary);">
+              ${shared ? `<span class="mono">${d.location.lat}, ${d.location.lng}</span>` : `Last seen: ${formatRelativeTime(d.lastSeen)}`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const selected = state.devices[state.selectedMapDeviceId] || devices[0];
+      const shared = Boolean(selected?.locationSharing && selected?.location && typeof selected.location.lat === "number");
+
+      if (!shared) {
+        viewEl.innerHTML = `
+          <div style="text-align:center; padding:24px; max-width:340px;">
+            <div class="radar-circle">
+              <div class="radar-sweep"></div>
+              <div class="radar-dot"></div>
+            </div>
+            <div style="font-weight:700; color:var(--ink-primary); margin-bottom:4px;">${esc(selected.deviceName)}</div>
+            <div style="font-size:12px; color:var(--ink-secondary);">
+              Status: <strong>${selected.online ? "Online" : "Offline"}</strong> • Lock: <strong>${selected.locked ? "LOCKED" : "UNLOCKED"}</strong>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const { lat, lng, updatedAt } = selected.location;
+      const gmapsKey = localStorage.getItem(LS_GMAPS_KEY);
+      if (gmapsKey) {
+        const src = `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(gmapsKey)}&q=${lat},${lng}&zoom=15`;
+        viewEl.innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}"></iframe>`;
+      } else {
+        const bbox = `${lng - 0.01},${lat - 0.01},${lng + 0.01},${lat + 0.01}`;
+        const osmSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+        viewEl.innerHTML = `
+          <div style="width:100%; height:100%; display:flex; flex-direction:column;">
+            <div style="padding:8px 12px; background:var(--bg-surface); border-bottom:1px solid var(--line-subtle); font-size:12px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span><strong>${esc(selected.deviceName)}</strong> • <span class="mono">${lat}, ${lng}</span></span>
+              <span style="color:var(--ink-secondary);">Updated: ${formatRelativeTime(updatedAt)}</span>
+            </div>
+            <iframe src="${osmSrc}"></iframe>
+          </div>
+        `;
+      }
+    }
+
+    function renderDeviceCard(d) {
+      const online = Boolean(d.online);
+      const locked = Boolean(d.locked);
+      const shared = Boolean(d.locationSharing && d.location);
+
+      return `
+        <div class="device-card ${locked ? "locked-card" : ""}">
+          <div class="card-top">
+            <div>
+              <div class="dev-name">${esc(d.deviceName)}</div>
+              <div class="dev-owner">${esc(d.ownerEmail)}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge ${locked ? "locked" : ""}">${locked ? "LOCKED" : "UNLOCKED"}</span>
+              <span class="badge ${online ? "online" : ""}">${online ? "Online" : "Offline"}</span>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-cell"><span>Device ID</span><strong class="mono">${esc(d.deviceId)}</strong></div>
+            <div class="meta-cell"><span>Battery</span><strong>${d.battery != null ? d.battery + "%" : "N/A"}</strong></div>
+            <div class="meta-cell"><span>Last Seen</span><strong>${formatRelativeTime(d.lastSeen)}</strong></div>
+            <div class="meta-cell"><span>Location</span><strong>${shared ? "Shared" : "Off"}</strong></div>
+          </div>
+
+          <div class="action-grid">
+            ${locked
+              ? `<button class="btn btn-unlock span-2" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE')">UNLOCK DEVICE</button>`
+              : `<button class="btn btn-lock span-2" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE')">LOCK DEVICE</button>`
+            }
+            <button class="btn btn-secondary" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'PLAY_SOUND')">Play Sound</button>
+            <button class="btn btn-secondary" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'STOP_SOUND')">Stop Sound</button>
+            <button class="btn btn-secondary" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'FIND_LOCATION')">Radar / Locate</button>
+            <button class="btn btn-secondary" onclick="${state.isDemo ? `openLockSimulator('${esc(d.deviceId)}')` : `openDeviceDetails('${esc(d.deviceId)}')`}">${state.isDemo ? "Lock Simulator" : "Details"}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const devicesList = Object.values(state.devices);
+      const pendingList = Object.values(state.pendingRequests);
+      const lockedCount = devicesList.filter(d => d.locked).length;
+      const onlineCount = devicesList.filter(d => d.online).length;
+
+      document.getElementById("statTotal").textContent = devicesList.length;
+      document.getElementById("statLocked").textContent = lockedCount;
+      document.getElementById("statOnline").textContent = onlineCount;
+      document.getElementById("statPending").textContent = pendingList.length;
+      document.getElementById("pendingBadgeSide").textContent = pendingList.length;
+      document.getElementById("sideDeviceCount").textContent = devicesList.length;
+
+      const emptyMsg = `<div style="color:var(--ink-muted); font-size:12.5px;">No paired devices.</div>`;
+      document.getElementById("recentDevicesGrid").innerHTML = devicesList.length
+        ? devicesList.slice(0, 4).map(renderDeviceCard).join("")
+        : emptyMsg;
+      document.getElementById("allDevicesGrid").innerHTML = devicesList.length
+        ? devicesList.map(renderDeviceCard).join("")
+        : emptyMsg;
+
+      const reqEl = document.getElementById("pendingRequestsList");
+      if (!pendingList.length) {
+        reqEl.innerHTML = `<div style="color:var(--ink-muted); font-size:12.5px;">No incoming requests.</div>`;
+      } else {
+        reqEl.innerHTML = pendingList.map(r => `
+          <div class="device-card" style="padding:12px; margin-bottom:10px;">
+            <div class="card-top">
+              <div>
+                <div class="dev-name" style="font-size:13.5px;">${esc(r.deviceName)}</div>
+                <div class="dev-owner">${esc(r.ownerEmail)} • Code: <span class="mono">${esc(r.pairingCode)}</span></div>
+              </div>
+              <span class="badge">Pending</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="approveRequest('${esc(r.requestId)}')">Approve</button>
+              <button class="btn btn-secondary" style="flex:1;" onclick="rejectRequest('${esc(r.requestId)}')">Reject</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const acBody = document.getElementById("accessControlTable");
+      if (!devicesList.length) {
+        acBody.innerHTML = `<tr><td colspan="5" style="color:var(--ink-muted);">No paired devices.</td></tr>`;
+      } else {
+        acBody.innerHTML = devicesList.map(d => `
+          <tr>
+            <td><strong>${esc(d.deviceName)}</strong></td>
+            <td style="color:var(--ink-secondary);">${esc(d.ownerEmail)}</td>
+            <td><span class="badge ${d.locked ? "locked" : ""}">${d.locked ? "LOCKED" : "UNLOCKED"}</span></td>
+            <td><span class="badge ${d.online ? "online" : ""}">${d.online ? "Online" : "Offline"}</span></td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${d.locked
+                ? `<button class="btn btn-unlock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'UNLOCK_DEVICE')">UNLOCK DEVICE</button>`
+                : `<button class="btn btn-lock" style="padding:5px 10px;" onclick="sendDeviceCommand('${esc(d.deviceId)}', 'LOCK_DEVICE')">LOCK DEVICE</button>`
+              }
+              <button class="btn btn-secondary" style="padding:5px 10px;" onclick="revokeDeviceAccess('${esc(d.deviceId)}')">Revoke</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      renderMapSection();
+    }
+
+    window.openFirebaseConfigModal = function() {
+      document.getElementById("firebaseConfigInput").value =
+        localStorage.getItem(LS_FB_CONFIG) || JSON.stringify(DEFAULT_URBAN_CONFIG, null, 2);
+      document.getElementById("firebaseModal").classList.add("open");
+    };
+
+    window.restoreDefaultUrbanConfig = function() {
+      document.getElementById("firebaseConfigInput").value = JSON.stringify(DEFAULT_URBAN_CONFIG, null, 2);
+      showToast("Restored urban-device config.");
+    };
+
+    window.saveFirebaseConfig = async function() {
+      const raw = document.getElementById("firebaseConfigInput").value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        localStorage.setItem(LS_FB_CONFIG, JSON.stringify(parsed, null, 2));
+        closeModal("firebaseModal");
+        await initFirebaseFromSaved();
+        showToast("Firebase configuration saved.");
+      } catch (err) {
+        showToast("Invalid JSON: " + err.message);
+      }
+    };
+
+    window.openGoogleMapsKeyModal = function() {
+      document.getElementById("gmapsKeyInput").value = localStorage.getItem(LS_GMAPS_KEY) || "";
+      document.getElementById("mapsKeyModal").classList.add("open");
+    };
+
+    window.saveGoogleMapsKey = function() {
+      const key = document.getElementById("gmapsKeyInput").value.trim();
+      if (key) localStorage.setItem(LS_GMAPS_KEY, key);
+      else localStorage.removeItem(LS_GMAPS_KEY);
+      closeModal("mapsKeyModal");
+      renderMapSection();
+      showToast("Google Maps API key updated.");
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    initFirebaseFromSaved();
+  </script>
+</body>
+</html>
