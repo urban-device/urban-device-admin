@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -16,27 +15,22 @@
       --bg-surface: #12161f;
       --bg-surface-elevated: #181e2a;
       --bg-field: #0b0e14;
-
       --line-subtle: #1e2534;
       --line-default: #2b3446;
       --line-strong: #475569;
-
       --ink-primary: #f1f5f9;
       --ink-secondary: #cbd5e1;
       --ink-muted: #94a3b8;
       --ink-inverse: #090c10;
-
       --accent-light: #e2e8f0;
       --accent-light-hover: #ffffff;
       --accent-emerald: #34d399;
       --accent-crimson: #f87171;
       --accent-sky: #38bdf8;
-
       --ok-bg: #0f2922;
       --ok-line: #1f5c4b;
       --lock-bg: #2c1316;
       --lock-line: #6e262e;
-
       --rail-width: 248px;
       --bottom-h: 62px;
       --radius-sm: 10px;
@@ -58,7 +52,6 @@
 
     code, .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
 
-    /* Auth Screen */
     .auth-screen {
       position: fixed;
       inset: 0;
@@ -124,7 +117,6 @@
     .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-primary); }
     .brand-sub { font-size: 11.5px; color: var(--ink-muted); }
 
-    /* Main Admin Shell */
     .app-shell { display: flex; min-height: 100vh; }
     .app-shell.hidden { display: none; }
 
@@ -184,7 +176,6 @@
       flex-direction: column;
     }
 
-    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -366,7 +357,6 @@
     .input:focus, .textarea:focus { border-color: var(--line-strong); }
     .textarea { min-height: 115px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; resize: vertical; }
 
-    /* User Device Portal & Hard Lock Overlay */
     .user-portal { display: none; min-height: 100vh; padding: 20px; max-width: 540px; margin: 0 auto; }
     .user-portal.active { display: block; }
 
@@ -382,6 +372,7 @@
       padding: 24px;
       text-align: center;
       user-select: none;
+      touch-action: none;
     }
     .hard-lock-overlay.active { display: flex; }
 
@@ -531,7 +522,7 @@
 
   <div class="toast-area" id="toastArea"></div>
 
-  <!-- UNBREAKABLE ADMIN LOCK SCREEN FOR USER DEVICE -->
+  <!-- UNBREAKABLE IN-APP ADMIN LOCK SCREEN FOR USER DEVICE -->
   <div class="hard-lock-overlay" id="hardLockOverlay">
     <div class="lock-shield">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -543,7 +534,7 @@
       DEVICE LOCKED BY ADMIN
     </h2>
     <p style="font-size:13.5px; color:var(--ink-secondary); max-width:380px; margin-bottom:16px;">
-      এডমিন সিকিউরিটি পলিসি অনুযায়ী আপনার ডিভাইসটি লক করা হয়েছে। এডমিন আনলক না করা পর্যন্ত আপনি নিজ ইচ্ছায় এটি খুলতে পারবেন না।
+      এডমিন সিকিউরিটি পলিসি অনুযায়ী আপনার ডিভাইসটি লক করা হয়েছে। এডমিন আনলক না করা পর্যন্ত আপনি এই অ্যাপে কোনো কিছু করতে পারবেন না।
     </p>
     <div class="meta-grid" style="max-width:360px; width:100%; text-align:left; margin-bottom:16px;">
       <div class="meta-cell">
@@ -556,7 +547,7 @@
       </div>
     </div>
     <div style="font-size:11.5px; color:var(--ink-muted); font-family:'JetBrains Mono', monospace;" id="lockedOverlayMessage">
-      STATUS: ENFORCED_REMOTE_LOCK • USER_UNLOCK_DISABLED
+      STATUS: ENFORCED_IN_APP_LOCK • USER_UNLOCK_DISABLED
     </div>
   </div>
 
@@ -584,7 +575,7 @@
       <!-- USER GMAIL + PASSWORD JOIN / LOGIN -->
       <div id="userAuthPane">
         <p style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px;">
-          আপনার Gmail এবং Password দিয়ে জয়েন করুন। আপনার ডিভাইসের সম্পূর্ণ সিকিউরিটি কন্ট্রোল এডমিনের কাছে সংরক্ষিত থাকবে।
+          আপনার Gmail এবং Password দিয়ে জয়েন করুন। আপনার ডিভাইসের সিকিউরিটি কন্ট্রোল এডমিনের কাছে সংরক্ষিত থাকবে।
         </p>
 
         <form id="userJoinForm" onsubmit="handleUserGmailJoin(event)">
@@ -748,13 +739,12 @@
 
       <div class="status-strip" id="modeBanner">
         <div>
-          Admin Master Security Active (<code class="mono">laka708090@gmail.com</code>): লক করলে ইউজার নিজ ইচ্ছায় খুলতে পারবে না।
+          Admin Master Security Active (<code class="mono">laka708090@gmail.com</code>): লক করলে ইউজার অ্যাপের ভেতরে কোনো কিছু করতে পারবে না।
         </div>
         <button class="btn btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
       </div>
 
       <main class="page-body">
-        <!-- DASHBOARD -->
         <section class="tab-pane active" id="sec-dashboard">
           <div class="stats-grid">
             <div class="stat-box">
@@ -793,7 +783,7 @@
             <div class="panel-head">
               <div>
                 <div class="panel-title">Connected User Devices</div>
-                <div class="panel-sub">Lock state stays permanently enforced until Admin clicks UNLOCK DEVICE</div>
+                <div class="panel-sub">Lock state stays enforced until Admin clicks UNLOCK DEVICE</div>
               </div>
               <button class="btn btn-secondary" onclick="switchTab('devices')">All Devices</button>
             </div>
@@ -801,7 +791,6 @@
           </div>
         </section>
 
-        <!-- DEVICES -->
         <section class="tab-pane" id="sec-devices">
           <div class="panel-head">
             <div>
@@ -813,7 +802,6 @@
           <div class="device-grid" id="allDevicesGrid"></div>
         </section>
 
-        <!-- PAIRING -->
         <section class="tab-pane" id="sec-pairing">
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
             <div class="panel" style="margin-bottom:0;">
@@ -870,7 +858,6 @@
           </div>
         </section>
 
-        <!-- LOCATION & RADAR -->
         <section class="tab-pane" id="sec-map">
           <div class="panel">
             <div class="panel-head">
@@ -887,7 +874,6 @@
           </div>
         </section>
 
-        <!-- SETTINGS -->
         <section class="tab-pane" id="sec-settings">
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
             <div class="panel" style="margin-bottom:0;">
@@ -951,7 +937,6 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Bar -->
   <nav class="bottom-bar" id="adminBottomBar" style="display:none;">
     <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Home</button>
     <button class="bnav-btn" data-tab="devices" onclick="switchTab('devices')">Devices</button>
@@ -960,7 +945,6 @@
     <button class="bnav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
   </nav>
 
-  <!-- Device Details Modal -->
   <div class="modal-wrap" id="deviceDetailsModal">
     <div class="modal-panel">
       <div class="panel-head">
@@ -971,7 +955,6 @@
     </div>
   </div>
 
-  <!-- Firebase Config Modal -->
   <div class="modal-wrap" id="firebaseModal">
     <div class="modal-panel">
       <div class="panel-head">
@@ -989,7 +972,6 @@
     </div>
   </div>
 
-  <!-- Google Maps API Key Modal -->
   <div class="modal-wrap" id="mapsKeyModal">
     <div class="modal-panel">
       <div class="panel-head">
@@ -1006,7 +988,6 @@
     </div>
   </div>
 
-  <!-- Lock Simulator Modal -->
   <div class="modal-wrap" id="lockSimModal">
     <div class="modal-panel">
       <div class="panel-head">
@@ -1038,17 +1019,18 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    const LS_FB_CONFIG = "udm_urban_device_cfg_v2";
-    const LS_GMAPS_KEY = "udm_gmaps_key_v2";
-    const LS_ADMIN_EMAILS = "udm_admin_emails_v2";
-    const LS_ACTIVE_ROLE = "udm_active_role_v2";
-    const LS_CLIENT_DEV_ID = "udm_client_dev_id_v2";
-    const LS_LOCAL_LOCK_STATE = "udm_enforced_lock_v2";
-    const LS_SHARED_DEVICES = "udm_shared_devices_v2";
-    const LS_SHARED_REQUESTS = "udm_shared_requests_v2";
+    const LS_FB_CONFIG = "udm_urban_device_cfg_v3";
+    const LS_GMAPS_KEY = "udm_gmaps_key_v3";
+    const LS_ADMIN_EMAILS = "udm_admin_emails_v3";
+    const LS_ACTIVE_ROLE = "udm_active_role_v3";
+    const LS_CLIENT_DEV_ID = "udm_client_dev_id_v3";
+    const LS_LOCAL_LOCK_STATE = "udm_enforced_lock_v3";
+    const LS_SHARED_DEVICES = "udm_shared_devices_v3";
+    const LS_SHARED_REQUESTS = "udm_shared_requests_v3";
 
     const DEFAULT_ADMIN_EMAIL = "laka708090@gmail.com";
 
+    // Firebase Realtime Database & Auth Config (urban-device)
     const DEFAULT_URBAN_CONFIG = {
       apiKey: "AIzaSyAYoOFtdKoSFOITKIpQN_09SvnpPtmOEIA",
       authDomain: "urban-device.firebaseapp.com",
@@ -1159,7 +1141,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Local cross-tab storage synchronization
     function loadLocalSharedData() {
       try {
         const dRaw = localStorage.getItem(LS_SHARED_DEVICES);
@@ -1187,7 +1168,6 @@
       }
     });
 
-    // Enforce unbreakable Admin Lock on Client Device
     let isDeviceHardLocked = false;
     let lockGuardInterval = null;
 
@@ -1203,7 +1183,6 @@
     }
 
     function activateExitTraps() {
-      // Trap browser Back button so user cannot navigate back
       history.pushState({ locked: true }, "", location.href);
       window.onpopstate = function() {
         if (isDeviceHardLocked) {
@@ -1212,16 +1191,14 @@
         }
       };
 
-      // Warn and block tab/window close or reload
       window.onbeforeunload = function(e) {
         if (isDeviceHardLocked) {
           e.preventDefault();
-          e.returnValue = "Device is locked by Admin. You cannot exit.";
-          return "Device is locked by Admin. You cannot exit.";
+          e.returnValue = "Device is locked by Admin.";
+          return "Device is locked by Admin.";
         }
       };
 
-      // Re-enforce fullscreen on any user tap or key press while locked
       document.addEventListener("click", reEnforceOnInteract, true);
       document.addEventListener("touchstart", reEnforceOnInteract, true);
       document.addEventListener("keydown", blockLockEscapeKeys, true);
@@ -1454,7 +1431,6 @@
       }
     }
 
-    // User Gmail + Password Join
     window.handleUserGmailJoin = async function(e) {
       e.preventDefault();
       if (!state.firebaseReady || !state.auth) {
@@ -1727,7 +1703,7 @@
         chip.className = "mode-chip";
         chipText.textContent = "DEMO MODE";
         banner.innerHTML = `
-          <div>Admin Mode (${DEFAULT_ADMIN_EMAIL}) • লক করলে ইউজার নিজ ইচ্ছায় খুলতে পারবে না।</div>
+          <div>Admin Mode (${DEFAULT_ADMIN_EMAIL}) • লক করলে ইউজার অ্যাপের ভেতরে কোনো কিছু করতে পারবে না।</div>
           <button class="btn btn-secondary" style="padding:6px 11px; font-size:12px;" onclick="openFirebaseConfigModal()">Firebase Config</button>
         `;
         document.getElementById("settingsBackendMode").textContent = "Admin Local / Demo Sync";
@@ -1843,7 +1819,6 @@
       }
     };
 
-    // Admin Lock / Unlock / Sound / Locate
     window.sendDeviceCommand = async function(deviceId, commandType) {
       const dev = state.devices[deviceId];
       if (!dev) return;
@@ -1888,7 +1863,7 @@
       if (state.isDemo || !state.db) {
         showToast(
           isLockCmd
-            ? `${dev.deviceName} LOCKED — ইউজার নিজ ইচ্ছায় খুলতে পারবে না।`
+            ? `${dev.deviceName} LOCKED — ইউজার অ্যাপের ভেতরে কোনো কিছু করতে পারবে না।`
             : isUnlockCmd
               ? `${dev.deviceName} UNLOCKED.`
               : `${commandType} sent to ${dev.deviceName}.`
@@ -1965,7 +1940,7 @@
       if (!d) return;
       showToast(
         d.locked
-          ? `BLOCKED (${label}): ইউজার নিজ ইচ্ছায় খুলতে পারবে না!`
+          ? `BLOCKED (${label}): ইউজার অ্যাপের ভেতরে কোনো কিছু করতে পারবে না!`
           : `ALLOWED (${label}): ${d.deviceName} is UNLOCKED.`
       );
     };
@@ -2348,4 +2323,3 @@
   </script>
 </body>
 </html>
-```
